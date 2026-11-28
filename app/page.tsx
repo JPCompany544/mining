@@ -38,7 +38,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What are the mining plans and expected earnings?',
-    a: 'We offer three transparent plans: Node Starter ($150) mines $1,500 after 7 days; Cluster Rig ($300) mines $3,000 after 7 days; and Quantum Titan ($500) mines $5,000 after 7 days. Every plan delivers a guaranteed 10x output on our remote cloud rigs.',
+    a: 'We offer three transparent plans: Node Starter ($150) targets $1,500 after 7 days; Cluster Rig ($300) targets $3,000 after 7 days; and Quantum Titan ($500) targets $5,000 after 7 days. Every plan targets a 10x output on our remote cloud rigs.',
   },
   {
     q: 'Why do you store data only in localStorage?',
@@ -200,7 +200,7 @@ export default function Home() {
                 Harness <span className="gradient">Datacenter Power</span> For Cloud Mining
               </h1>
               <p>
-                Deploy GPU-accelerated cloud mining across distributed datacenter clusters. Guaranteed 10× return on 7-day contracts. Zero local device resources used.
+                Deploy GPU-accelerated cloud mining across distributed datacenter clusters. Estimated 10× return on 7-day contracts. Zero local device resources used.
               </p>
               <div className="hero-actions">
                 <a href="#plans" className="btn btn-primary">
@@ -262,7 +262,7 @@ export default function Home() {
             <span className="section-tag">// Cloud Mining Plans</span>
             <h2 className="section-title">Select Your Cloud Mining Plan</h2>
             <p className="plans-subtitle">
-              Choose your cloud mining power. Guaranteed 10× return mined after 7 days on our datacenter clusters.
+              Choose your cloud mining power. Estimated 10× return mined after 7 days on our datacenter clusters.
             </p>
           </div>
 
@@ -286,10 +286,10 @@ export default function Home() {
                   </div>
 
                   <div className="plan-roi-box">
-                    <div className="roi-label">Guaranteed 7-Day Return</div>
+                    <div className="roi-label">Estimated 7-Day Return</div>
                     <div className="roi-amount">${plan.targetUsd.toLocaleString()}</div>
                     <div className="roi-sub">10× Output (${Math.round(plan.dailyUsd)} / day)</div>
-                    <span className="roi-multiplier">10× GUARANTEED</span>
+                    <span className="roi-multiplier">10× TARGET</span>
                   </div>
 
                   <div className="plan-specs">
@@ -429,7 +429,7 @@ export default function Home() {
                   <path d="M12 6v6l4 2"></path>
                 </svg>
               </div>
-              <h3>7-Day Guaranteed Contracts</h3>
+              <h3>7-Day Cloud Contracts</h3>
               <p>Predictable 7-day cloud mining contracts delivering an exact 10× return on cluster power.</p>
             </div>
             <div className="feature-card">

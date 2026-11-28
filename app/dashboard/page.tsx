@@ -591,7 +591,7 @@ export default function DashboardPage() {
           </div>
           <div className="bento-tile">
             <div className="bento-content">
-              <span className="bento-label">Guaranteed Output</span>
+              <span className="bento-label">Estimated Output</span>
               <span className="bento-value">${activePlan.targetUsd.toLocaleString()} (10× Payout)</span>
             </div>
           </div>
