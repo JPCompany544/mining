@@ -31,20 +31,28 @@ export const TIER_HASHRATE: Record<number, TierHashrateConfig> = {
     inertia: 0.04,
   },
   2: {
-    min: 1.15,
-    max: 1.25,
+    min: 820,
+    max: 880,
+    unit: "TH/s",
+    decimals: 1,
+    driftIntensity: 0.07,
+    inertia: 0.042,
+  },
+  3: {
+    min: 1.72,
+    max: 1.88,
     unit: "PH/s",
     decimals: 2,
     driftIntensity: 0.08,
     inertia: 0.045,
   },
-  3: {
-    min: 1.15,
-    max: 1.25,
+  4: {
+    min: 4.35,
+    max: 4.65,
     unit: "PH/s",
     decimals: 2,
-    driftIntensity: 0.08,
-    inertia: 0.045,
+    driftIntensity: 0.09,
+    inertia: 0.048,
   },
 };
 

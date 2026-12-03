@@ -562,9 +562,9 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="fc-metric-item">
-              <span className="fcm-label">Daily Return (10×)</span>
+              <span className="fcm-label">Weekly Return ({activePlan.weeklyRatePct}%)</span>
               <div className="fcm-val green-text">
-                +${Math.round(activePlan.dailyUsd)} / day
+                +${Math.round(activePlan.dailyUsd).toLocaleString()} / day
               </div>
               {/* Invisible hidden volatile refs preserved for engine calculations */}
               <div style={{ display: "none" }}>
@@ -591,8 +591,8 @@ export default function DashboardPage() {
           </div>
           <div className="bento-tile">
             <div className="bento-content">
-              <span className="bento-label">Estimated Output</span>
-              <span className="bento-value">${activePlan.targetUsd.toLocaleString()} (10× Payout)</span>
+              <span className="bento-label">Plan Terms</span>
+              <span className="bento-value">{activePlan.weeklyRatePct}% Weekly · {activePlan.durationLabel}</span>
             </div>
           </div>
           <div className="bento-tile">
@@ -790,11 +790,11 @@ export default function DashboardPage() {
                   >
                     <div className="fmb-card-header">
                       <span className="fmb-badge">{plan.badge}</span>
-                      <span className="fmb-price">${plan.priceUsd}</span>
+                      <span className="fmb-price">${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()}</span>
                     </div>
                     <div className="fmb-plan-name">{plan.name}</div>
                     <div className="fmb-plan-yield">
-                      Mines <strong>${plan.targetUsd.toLocaleString()}</strong> in 7 Days (10× Return)
+                      <strong>{plan.weeklyRatePct}% weekly</strong> · {plan.durationLabel}
                     </div>
                     <div className="fmb-specs">
                       <span>{plan.rigHardware}</span> · <span style={{ color: "#ffae19" }}>{plan.hashrateDisplay}</span>

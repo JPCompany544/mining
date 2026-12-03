@@ -121,6 +121,9 @@ export default function Navbar() {
           <Link href="/dashboard" onClick={() => setIsOpen(false)}>
             Dashboard
           </Link>
+          <Link href="/infrastructure" onClick={() => setIsOpen(false)}>
+            Infrastructure
+          </Link>
           <Link href="/#plans" onClick={() => setIsOpen(false)}>
             Plans
           </Link>

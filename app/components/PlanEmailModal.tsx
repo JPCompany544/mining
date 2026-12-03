@@ -116,6 +116,7 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
 
   // Payment states
   const [selectedCoin, setSelectedCoin] = useState<PaymentCoin>("usdt");
+  const [investmentAmount, setInvestmentAmount] = useState<number>(150);
   const [copiedType, setCopiedType] = useState<"address" | "amount" | null>(null);
   const [showQr, setShowQr] = useState(false);
 
@@ -155,6 +156,9 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
       setError("");
       setCopiedType(null);
       setShowQr(false);
+      if (plan) {
+        setInvestmentAmount(plan.priceUsd);
+      }
       setVerificationStage(0);
       setDepositId(null);
       setDepositStatus(null);
@@ -196,15 +200,28 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
 
   const activeOption = PAYMENT_OPTIONS[selectedCoin];
 
+  const validInvestment = useMemo(() => {
+    if (!plan) return 0;
+    const num = Number(investmentAmount);
+    if (!Number.isFinite(num) || num < plan.priceUsd) return plan.priceUsd;
+    if (num > plan.maxPriceUsd) return plan.maxPriceUsd;
+    return Math.round(num);
+  }, [plan, investmentAmount]);
+
+  const weeklyEstimatedUsd = useMemo(() => {
+    if (!plan) return 0;
+    return Math.round((validInvestment * plan.weeklyRatePct) / 100);
+  }, [plan, validInvestment]);
+
   // Calculate exact crypto payment amount
   const cryptoAmount = useMemo(() => {
     if (!plan) return "0";
-    const amount = plan.priceUsd / activeOption.price;
+    const amount = validInvestment / activeOption.price;
     if (activeOption.symbol === "BTC") return amount.toFixed(6);
     if (activeOption.symbol === "ETH") return amount.toFixed(5);
     if (activeOption.symbol === "SOL") return amount.toFixed(4);
     return amount.toFixed(2);
-  }, [plan, activeOption]);
+  }, [plan, validInvestment, activeOption]);
 
   const handleCopy = useCallback((text: string, type: "address" | "amount") => {
     if (navigator?.clipboard) {
@@ -374,7 +391,7 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           plan_name: plan.name,
-          plan_price_usd: plan.priceUsd,
+          plan_price_usd: validInvestment,
           tier_index: plan.tierIndex,
           coin_symbol: activeOption.symbol,
           coin_network: activeOption.network,
@@ -465,8 +482,8 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                   {currentUser ? "Confirm Your Plan" : "Create Your Account"}
                 </h3>
                 <p className="plan-modal-sub">
-                  Deposit <strong style={{ color: "#ffae19" }}>${plan.priceUsd}</strong> to start earning{" "}
-                  <strong style={{ color: "#22c55e" }}>${plan.targetUsd.toLocaleString()}</strong> in 7 days.
+                  Deposit <strong style={{ color: "#ffae19" }}>${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()}</strong> to earn{" "}
+                  <strong style={{ color: "#22c55e" }}>{plan.weeklyRatePct}% weekly</strong> ({plan.durationLabel}).
                 </p>
               </div>
 
@@ -500,12 +517,12 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                       <strong>{plan.name}</strong>
                     </div>
                     <div className="pms-row">
-                      <span>Plan Deposit:</span>
-                      <strong style={{ color: "#ffae19" }}>${plan.priceUsd} USD</strong>
+                      <span>Deposit Range:</span>
+                      <strong style={{ color: "#ffae19" }}>${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()} USD</strong>
                     </div>
                     <div className="pms-row">
-                      <span>Expected 7-Day Return:</span>
-                      <strong style={{ color: "#22c55e" }}>${plan.targetUsd.toLocaleString()} USD</strong>
+                      <span>Weekly Return:</span>
+                      <strong style={{ color: "#22c55e" }}>{plan.weeklyRatePct}% Weekly ({plan.durationLabel})</strong>
                     </div>
                   </div>
 
@@ -514,7 +531,7 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                     className="plan-modal-submit"
                     onClick={handleProceedExisting}
                   >
-                    CONTINUE TO PAYMENT (${plan.priceUsd}) →
+                    CONTINUE TO PAYMENT →
                   </button>
                 </div>
               ) : (
@@ -638,12 +655,12 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                         <strong>{plan.name}</strong>
                       </div>
                       <div className="pms-row">
-                        <span>Plan Deposit:</span>
-                        <strong style={{ color: "#ffae19" }}>${plan.priceUsd} USD</strong>
+                        <span>Deposit Range:</span>
+                        <strong style={{ color: "#ffae19" }}>${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()} USD</strong>
                       </div>
                       <div className="pms-row">
-                        <span>Expected 7-Day Return:</span>
-                        <strong style={{ color: "#22c55e" }}>${plan.targetUsd.toLocaleString()} USD</strong>
+                        <span>Weekly Return:</span>
+                        <strong style={{ color: "#22c55e" }}>{plan.weeklyRatePct}% Weekly ({plan.durationLabel})</strong>
                       </div>
                     </div>
 
@@ -652,13 +669,7 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                       className="plan-modal-submit"
                       disabled={authLoading}
                     >
-                      {authLoading ? (
-                        "CREATING ACCOUNT..."
-                      ) : authMode === "register" ? (
-                        `CONTINUE TO PAYMENT ($${plan.priceUsd}) →`
-                      ) : (
-                        `SIGN IN & CONTINUE ($${plan.priceUsd}) →`
-                      )}
+                      {authLoading ? "PROCESSING..." : "CONTINUE TO PAYMENT →"}
                     </button>
                   </form>
 
@@ -697,9 +708,67 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                   <span className="pro-user-email">{email}</span>
                 </div>
                 <div className="pro-summary-right">
-                  <span className="pro-plan-price">${plan.priceUsd} USD</span>
-                  <span className="pro-plan-payout">Returns ${plan.targetUsd.toLocaleString()}</span>
+                  <span className="pro-plan-price">${validInvestment.toLocaleString()} USD</span>
+                  <span className="pro-plan-payout">
+                    +${weeklyEstimatedUsd.toLocaleString()}/wk ({plan.weeklyRatePct}%) · {plan.durationLabel}
+                  </span>
                 </div>
+              </div>
+
+              {/* Investment Amount Selector */}
+              <div className="pro-invest-box">
+                <div className="pro-invest-header">
+                  <label htmlFor="investAmountInput" className="pro-section-title" style={{ marginBottom: 0 }}>
+                    Investment Amount (USD)
+                  </label>
+                  <span className="pro-invest-range">
+                    Range: ${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()}
+                  </span>
+                </div>
+
+                <div className="pro-invest-input-row">
+                  <div className="pro-invest-input-wrap">
+                    <span className="pro-invest-currency">$</span>
+                    <input
+                      id="investAmountInput"
+                      type="number"
+                      min={plan.priceUsd}
+                      max={plan.maxPriceUsd}
+                      step={50}
+                      value={investmentAmount}
+                      onChange={(e) => setInvestmentAmount(Number(e.target.value))}
+                      onBlur={() => setInvestmentAmount(validInvestment)}
+                      className="pro-invest-input"
+                    />
+                  </div>
+                  <div className="pro-invest-presets">
+                    {[
+                      plan.priceUsd,
+                      Math.round((plan.priceUsd + plan.maxPriceUsd) / 2 / 50) * 50,
+                      plan.maxPriceUsd,
+                    ].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={`pro-invest-preset ${validInvestment === preset ? "active" : ""}`}
+                        onClick={() => setInvestmentAmount(preset)}
+                      >
+                        ${preset.toLocaleString()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <input
+                  type="range"
+                  min={plan.priceUsd}
+                  max={plan.maxPriceUsd}
+                  step={50}
+                  value={validInvestment}
+                  onChange={(e) => setInvestmentAmount(Number(e.target.value))}
+                  className="pro-invest-slider"
+                  aria-label="Adjust investment amount"
+                />
               </div>
 
               {/* Currency Selector (Horizontal scrollable on mobile) */}

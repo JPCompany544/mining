@@ -34,11 +34,11 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Why is there a cloud rig deposit fee?',
-    a: 'Cloud mining requires dedicated ASIC and enterprise GPU clusters. The plan deposit covers server hardware reservation, electricity, cooling, and high-bandwidth pool connection across our datacenters for the entire 7-day contract duration.',
+    a: 'Cloud mining requires dedicated ASIC and enterprise GPU clusters. Your deposit reserves server hardware, electricity, cooling, and high-bandwidth pool connection across our datacenters for your selected contract duration.',
   },
   {
     q: 'What are the mining plans and expected earnings?',
-    a: 'We offer three transparent plans: Node Starter ($150) targets $1,500 after 7 days; Cluster Rig ($300) targets $3,000 after 7 days; and Quantum Titan ($500) targets $5,000 after 7 days. Every plan targets a 10x output on our remote cloud rigs.',
+    a: 'We offer five flexible plans: Node Starter ($150 – $2,000, 7% weekly, 1 month), Cluster Rig ($2,000 – $5,000, 15% weekly, 1 month), Pro Cluster ($5,000 – $20,000, 25% weekly, 3 weeks), Enterprise Farm ($20,000 – $50,000, 50% weekly, 3 weeks), and Quantum Titan ($50,000 – $100,000, 75% weekly, 3 weeks).',
   },
   {
     q: 'Why do you store data only in localStorage?',
@@ -66,19 +66,75 @@ const FAQ_ITEMS = [
   },
 ];
 
+const PLAN_STAGE_META: Record<
+  number,
+  {
+    summary: string;
+    cooling: string;
+    efficiency: string;
+    image: string;
+    anchor: string;
+  }
+> = {
+  0: {
+    summary:
+      "Climate-controlled cold-aisle server corridors with dual-path fiber uplinks and 99.9% uptime SLA.",
+    cooling: "Cold-Aisle Containment (18°C–22°C)",
+    efficiency: "21.5 J/TH Air-Cooled ASIC",
+    image: "/assets/infra/infra-starter.jpg",
+    anchor: "/infrastructure#node-starter",
+  },
+  1: {
+    summary:
+      "High-density industrial warehouse rack rows with overhead 415V 3-phase busway power and 24/7 hot-swap crew.",
+    cooling: "High-Airflow Warehouse Array",
+    efficiency: "19.5 J/TH Precision Fleet",
+    image: "/assets/infra/infra-warehouse.jpg",
+    anchor: "/infrastructure#cluster-rig",
+  },
+  2: {
+    summary:
+      "Direct-to-chip closed-loop liquid-cooled ASIC blades engineered for zero thermal throttling under full load.",
+    cooling: "Closed-Loop Liquid Manifolds",
+    efficiency: "16.0 J/TH Hydro-Cooled",
+    image: "/assets/infra/infra-liquid-bay.jpg",
+    anchor: "/infrastructure#pro-cluster",
+  },
+  3: {
+    summary:
+      "Single-phase dielectric immersion pods with dedicated PDUs, telemetry API, and custom pool routing.",
+    cooling: "Dielectric Fluid Immersion",
+    efficiency: "Dedicated Bay Isolation",
+    image: "/assets/infra/infra-facility.jpg",
+    anchor: "/infrastructure#enterprise-farm",
+  },
+  4: {
+    summary:
+      "Substation-backed flagship campus with N+1 switchgear, adiabatic chiller yards, and on-site audit access.",
+    cooling: "Adiabatic Chiller & Dry-Cooler Yard",
+    efficiency: "Wholesale Megawatt Lock",
+    image: "/assets/infra/infra-closeup.jpg",
+    anchor: "/infrastructure#quantum-titan",
+  },
+};
+
 export default function Home() {
   const nodesRef = useRef(17796);
   const hashRef = useRef(893.4);
   const onlineRef = useRef(5954);
+  const touchStartXRef = useRef<number | null>(null);
 
   const [selectedPlanForModal, setSelectedPlanForModal] = useState<MiningMode | null>(null);
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [activePlanSlide, setActivePlanSlide] = useState(0);
 
   const speedTier = useMiningStore((s) => s.speedTier);
   const setSpeedTier = useMiningStore((s) => s.setSpeedTier);
   const restoreSession = useMiningStore((s) => s.restoreSession);
 
   const activePlan = MINING_PLANS[Math.min(speedTier, MINING_PLANS.length - 1)] || MINING_PLANS[1];
+  const currentStagePlan = MINING_PLANS[activePlanSlide] || MINING_PLANS[0];
+  const currentStageMeta = PLAN_STAGE_META[activePlanSlide] || PLAN_STAGE_META[0];
 
   useEffect(() => {
     restoreSession();
@@ -200,7 +256,7 @@ export default function Home() {
                 Harness <span className="gradient">Datacenter Power</span> For Cloud Mining
               </h1>
               <p>
-                Deploy GPU-accelerated cloud mining across distributed datacenter clusters. Estimated 10× return on 7-day contracts. Zero local device resources used.
+                Deploy GPU-accelerated cloud mining across distributed datacenter clusters. Earn up to 75% weekly on 3-week and 1-month contracts. Zero local device resources used.
               </p>
               <div className="hero-actions">
                 <a href="#plans" className="btn btn-primary">
@@ -210,127 +266,353 @@ export default function Home() {
                   Live Dashboard
                 </Link>
               </div>
-              <div className="hero-floats">
-                <div className="hf-item">
-                  <span className="hf-lbl">Active Nodes</span>
-                  <span className="hf-val" id="statNodes">
-                    17,796
-                  </span>
-                </div>
-                <div className="hf-item">
-                  <span className="hf-lbl">Hash Power</span>
-                  <span className="hf-val" id="statHash">
-                    893 PH/s
-                  </span>
-                </div>
-                <div className="hf-item">
-                  <span className="hf-lbl">Online</span>
-                  <span className="hf-val" id="statOnline">
-                    5,954
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* STATS BAR */}
-          <div className="stats-bar fade-up visible">
-            <div className="stat-item">
-              <div className="stat-val">10×</div>
-              <div className="stat-label">Contract Return</div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-val">7 Days</div>
-              <div className="stat-label">Fixed Contract</div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-val">0%</div>
-              <div className="stat-label">Device Load</div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-val">24/7</div>
-              <div className="stat-label">Datacenter Uptime</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── CLOUD MINING PLANS SELECTION ─── */}
-      <section id="plans" className="plans-section">
-        <div className="container">
-          <div className="section-header fade-up visible">
-            <span className="section-tag">// Cloud Mining Plans</span>
-            <h2 className="section-title">Select Your Cloud Mining Plan</h2>
-            <p className="plans-subtitle">
-              Choose your cloud mining power. Estimated 10× return mined after 7 days on our datacenter clusters.
+      {/* ─── FULL-BLEED SLANTED TORN-EDGE INFRASTRUCTURE TEASER SECTION ─── */}
+      <section id="infrastructure-teaser" className="infra-torn-section">
+        {/* Top Slanted & Tattered Edge */}
+        <div className="infra-torn-edge infra-torn-top" aria-hidden="true">
+          <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
+            <path
+              d="M0,0 L1440,0 L1440,26 L1392,31 L1340,24 L1285,34 L1230,28 L1175,38 L1115,32 L1060,42 L1005,36 L945,46 L890,41 L835,51 L780,45 L720,54 L665,49 L610,58 L555,53 L500,63 L445,57 L390,68 L335,62 L280,72 L225,66 L170,76 L115,71 L60,80 L0,74 Z"
+              fill="#030712"
+            />
+          </svg>
+        </div>
+
+        {/* Blended Aerial Background */}
+        <div className="infra-torn-bg" aria-hidden="true">
+          <img
+            src="/assets/infra/infra-facility.jpg"
+            alt=""
+            className="infra-torn-bg-img"
+          />
+          <div className="infra-torn-bg-veil" />
+        </div>
+
+        <div className="container infra-torn-inner fade-up visible">
+          <div className="itc-content">
+            <div className="itc-pill-light">
+              <span className="itc-dot-green" />
+              GLOBAL DATACENTER INFRASTRUCTURE
+            </div>
+
+            <h2 className="itc-title-dark">
+              Inside Our 5-Tier Cloud Mining Infrastructure
+            </h2>
+
+            <p className="itc-desc-dark">
+              Inspect the real physical facilities powering every contract—from climate-controlled Node Starter corridors and high-density Cluster Rig warehouses to liquid-cooled Pro blades and substation-backed immersion campuses.
             </p>
+
+            <div className="itc-stats-row-light">
+              <div className="itc-stat-light">
+                <span className="itc-stat-label-light">Active Nodes</span>
+                <span className="itc-stat-val-dark" id="statNodes">17,807</span>
+              </div>
+              <div className="itc-stat-light">
+                <span className="itc-stat-label-light">Hash Power</span>
+                <span className="itc-stat-val-dark" id="statHash" style={{ color: "#d97706" }}>890 PH/s</span>
+              </div>
+              <div className="itc-stat-light">
+                <span className="itc-stat-label-light">Online</span>
+                <span className="itc-stat-val-dark" id="statOnline" style={{ color: "#16a34a" }}>5,673</span>
+              </div>
+            </div>
+
+            <div className="itc-actions">
+              <Link href="/infrastructure" className="itc-cta-btn-dark">
+                Explore Mining Infrastructure &amp; Plans →
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Slanted & Tattered Edge */}
+        <div className="infra-torn-edge infra-torn-bottom" aria-hidden="true">
+          <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
+            <path
+              d="M0,90 L1440,90 L1440,18 L1385,25 L1330,19 L1275,29 L1220,23 L1165,33 L1105,27 L1050,37 L995,31 L935,42 L880,36 L825,47 L770,41 L710,51 L655,45 L600,56 L545,50 L490,61 L435,55 L380,66 L325,60 L270,71 L215,65 L160,76 L105,70 L50,81 L0,75 Z"
+              fill="#030712"
+            />
+          </svg>
+        </div>
+      </section>
+
+      {/* ─── FULL-SCREEN 2027 CLOUD MINING PLANS STAGE ─── */}
+      <section
+        id="plans"
+        className="plans-stage-section"
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartXRef.current === null) return;
+          const diff = touchStartXRef.current - e.changedTouches[0].clientX;
+          if (diff > 45 && activePlanSlide < MINING_PLANS.length - 1) {
+            setActivePlanSlide((s) => s + 1);
+          } else if (diff < -45 && activePlanSlide > 0) {
+            setActivePlanSlide((s) => s - 1);
+          }
+          touchStartXRef.current = null;
+        }}
+      >
+        <div className="container plans-stage-container">
+          {/* Top Header & Step Selector */}
+          <div className="plans-stage-topbar">
+            <div className="plans-stage-heading">
+              <span className="plans-stage-eyebrow">CLOUD MINING CONTRACTS</span>
+              <h2 className="plans-stage-title">Choose Your Allocation</h2>
+            </div>
+
+            <div className="plans-stage-tabs" role="tablist" aria-label="Select Mining Tier">
+              {MINING_PLANS.map((plan, idx) => (
+                <button
+                  key={plan.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activePlanSlide === idx}
+                  className={`plans-stage-tab ${activePlanSlide === idx ? "active" : ""}`}
+                  onClick={() => setActivePlanSlide(idx)}
+                >
+                  <span className="pst-num">0{idx + 1}</span>
+                  <span className="pst-name">{plan.name}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="plans-grid">
-            {MINING_PLANS.map((plan) => {
-              const isSelected = activePlan.tierIndex === plan.tierIndex;
-              return (
-                <div
-                  key={plan.id}
-                  className={`plan-card ${isSelected ? "selected" : ""} ${plan.tierIndex === 1 ? "popular" : ""}`}
-                  onClick={() => handleSelectPlan(plan)}
-                >
-                  <span className="plan-badge">{plan.badge}</span>
+          {/* Active Full-Screen Plan Card */}
+          <div key={currentStagePlan.id} className="plans-stage-card">
+            <div className="psc-left">
+              <div className="psc-meta-row">
+                <span className="psc-step-badge">TIER 0{activePlanSlide + 1} OF 0{MINING_PLANS.length}</span>
+                {currentStagePlan.badge && (
+                  <span className="psc-tier-tag">{currentStagePlan.badge}</span>
+                )}
+              </div>
 
-                  <div className="plan-header">
-                    <div className="plan-name">{plan.name}</div>
-                    <div className="plan-price-wrap">
-                      <span className="plan-price">${plan.priceUsd}</span>
-                      <span className="plan-period">/ 7-Day Contract</span>
-                    </div>
-                  </div>
+              <h3 className="psc-name">{currentStagePlan.name}</h3>
+              <p className="psc-summary">{currentStageMeta.summary}</p>
 
-                  <div className="plan-roi-box">
-                    <div className="roi-label">Estimated 7-Day Return</div>
-                    <div className="roi-amount">${plan.targetUsd.toLocaleString()}</div>
-                    <div className="roi-sub">10× Output (${Math.round(plan.dailyUsd)} / day)</div>
-                    <span className="roi-multiplier">10× TARGET</span>
-                  </div>
-
-                  <div className="plan-specs">
-                    <div className="spec-row">
-                      <span className="spec-icon">⚡</span>
-                      <span className="spec-label">Cloud Rig</span>
-                      <span className="spec-val">{plan.rigHardware}</span>
-                    </div>
-                    <div className="spec-row">
-                      <span className="spec-icon">🚀</span>
-                      <span className="spec-label">Hash Power</span>
-                      <span className="spec-val" style={{ color: "#ffae19" }}>{plan.hashrateDisplay}</span>
-                    </div>
-                    <div className="spec-row">
-                      <span className="spec-icon">🪙</span>
-                      <span className="spec-label">Tokens Unlocked</span>
-                      <span className="spec-val">
-                        <span className="coin-badge-pill unlocked">
-                          {plan.tierIndex === 0
-                            ? "3 Top Coins"
-                            : plan.tierIndex === 1
-                            ? "8 Major Coins"
-                            : "All 14+ Tokens"}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    className={`btn-select-plan ${isSelected ? "active" : ""}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSelectPlan(plan);
-                    }}
-                  >
-                    SELECT PLAN · ${plan.priceUsd} →
-                  </button>
+              {/* Calm 3-Metric Highlight Strip */}
+              <div className="psc-metrics">
+                <div className="psc-metric">
+                  <span className="psc-metric-label">Deposit Range</span>
+                  <span className="psc-metric-val">
+                    ${currentStagePlan.priceUsd.toLocaleString()} – ${currentStagePlan.maxPriceUsd.toLocaleString()}
+                  </span>
                 </div>
-              );
-            })}
+                <div className="psc-metric">
+                  <span className="psc-metric-label">Weekly Return</span>
+                  <span className="psc-metric-val psc-accent">{currentStagePlan.weeklyRatePct}% / week</span>
+                </div>
+                <div className="psc-metric">
+                  <span className="psc-metric-label">Contract Term</span>
+                  <span className="psc-metric-val">{currentStagePlan.durationLabel}</span>
+                </div>
+              </div>
+
+              {/* Clean SVG Spec Rows (Zero Emojis) */}
+              <div className="psc-specs">
+                <div className="psc-spec-row">
+                  <span className="psc-spec-key">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                      <rect x="2" y="3" width="20" height="6" rx="1.5" />
+                      <rect x="2" y="15" width="20" height="6" rx="1.5" />
+                      <line x1="6" y1="6" x2="6.01" y2="6" />
+                      <line x1="6" y1="18" x2="6.01" y2="18" />
+                    </svg>
+                    Hardware
+                  </span>
+                  <span className="psc-spec-val">{currentStagePlan.rigHardware}</span>
+                </div>
+
+                <div className="psc-spec-row">
+                  <span className="psc-spec-key">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                    Hashrate &amp; Efficiency
+                  </span>
+                  <span className="psc-spec-val">
+                    {currentStagePlan.hashrateDisplay} · {currentStageMeta.efficiency}
+                  </span>
+                </div>
+
+                <div className="psc-spec-row">
+                  <span className="psc-spec-key">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                    Cooling &amp; Assets
+                  </span>
+                  <span className="psc-spec-val">
+                    {currentStageMeta.cooling} ·{" "}
+                    {currentStagePlan.allowedCoins.length >= 14
+                      ? "All 14+ Tokens"
+                      : `${currentStagePlan.allowedCoins.length} Top Coins`}
+                  </span>
+                </div>
+              </div>
+
+              <div className="psc-actions">
+                <button
+                  type="button"
+                  className="psc-cta-btn"
+                  onClick={() => handleSelectPlan(currentStagePlan)}
+                >
+                  Select {currentStagePlan.name} · ${currentStagePlan.priceUsd.toLocaleString()} →
+                </button>
+                <Link href={currentStageMeta.anchor} className="psc-infra-link">
+                  View Facility Specs
+                </Link>
+              </div>
+            </div>
+
+            <div className="psc-right">
+              <div className="psc-media-wrap">
+                <img
+                  src={currentStageMeta.image}
+                  alt={`${currentStagePlan.name} Infrastructure`}
+                  className="psc-media-img"
+                />
+                <div className="psc-media-caption">
+                  <span>{currentStagePlan.hashrateDisplay}</span>
+                  <span>{currentStageMeta.cooling}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Seamless Non-Blocking Front & Back Navigation Bar */}
+          <div className="plans-stage-nav">
+            <button
+              type="button"
+              className="psn-btn psn-prev"
+              disabled={activePlanSlide === 0}
+              onClick={() => setActivePlanSlide((s) => Math.max(0, s - 1))}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              <span>Previous Plan</span>
+            </button>
+
+            <div className="psn-dots" aria-label="Plan progress">
+              {MINING_PLANS.map((plan, idx) => (
+                <button
+                  key={plan.id}
+                  type="button"
+                  aria-label={`Go to ${plan.name}`}
+                  className={`psn-dot ${activePlanSlide === idx ? "active" : ""}`}
+                  onClick={() => setActivePlanSlide(idx)}
+                />
+              ))}
+            </div>
+
+            {activePlanSlide < MINING_PLANS.length - 1 ? (
+              <button
+                type="button"
+                className="psn-btn psn-next"
+                onClick={() => setActivePlanSlide((s) => Math.min(MINING_PLANS.length - 1, s + 1))}
+              >
+                <span>Next: {MINING_PLANS[activePlanSlide + 1].name}</span>
+                <svg
+                  className="psn-arrow-anim"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            ) : (
+              <a href="#advisor" className="psn-btn psn-next">
+                <span>Need Guidance? Continue</span>
+                <svg
+                  className="psn-arrow-anim"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                >
+                  <path d="M12 5v14M5 12l7 7 7-7" />
+                </svg>
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── DEDICATED ADVISOR / SUPPORT SECTION (FULL-BLEED MILKY) ─── */}
+      <section id="advisor" className="advisor-section">
+        <div className="container advisor-inner fade-up visible">
+          <div className="advisor-content">
+            <div className="advisor-status-pill">
+              <span className="advisor-status-dot" />
+              ADVISOR DESK ONLINE · 24/7
+            </div>
+
+            <h2 className="advisor-title">
+              Don&apos;t know which plan to choose?
+            </h2>
+
+            <p className="advisor-desc">
+              Contact a dedicated advisor to help you navigate the process. Get personalized guidance on choosing the right deposit tier, setting up your wallet, and maximizing your weekly returns.
+            </p>
+
+            <div className="advisor-perks">
+              <div className="advisor-perk">
+                <span className="advisor-perk-icon">✓</span>
+                <span>1-on-1 Plan Walkthrough</span>
+              </div>
+              <div className="advisor-perk">
+                <span className="advisor-perk-icon">✓</span>
+                <span>Step-by-Step Deposit Help</span>
+              </div>
+              <div className="advisor-perk">
+                <span className="advisor-perk-icon">✓</span>
+                <span>Instant Live Chat</span>
+              </div>
+            </div>
+
+            <div className="advisor-actions">
+              <a
+                href="https://t.me/colinreyesmgt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="advisor-cta-btn"
+                style={{ textDecoration: "none" }}
+              >
+                Contact Dedicated Advisor →
+              </a>
+            </div>
+          </div>
+
+          <div className="advisor-visual">
+            <div className="advisor-image-frame">
+              <img
+                src="/assets/advisor.png"
+                alt="Dedicated Chuko Mining Advisor"
+                className="advisor-image"
+              />
+              <div className="advisor-floating-tag">
+                <span className="advisor-tag-dot" />
+                <div>
+                  <div className="advisor-tag-title">Dedicated Plan Advisor</div>
+                  <div className="advisor-tag-sub">Avg. response under 2 mins</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -339,7 +621,7 @@ export default function Home() {
       <section id="privacy" className="knowledge-section">
         <div className="container">
           <div className="privacy-grid fade-up visible">
-            <div className="privacy-visual">
+            <div className="privacy-visual hidden lg:flex">
               <div className="shield-wrap">
                 <div className="shield-rings">
                   <div className="sr"></div>

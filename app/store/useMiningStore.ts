@@ -76,13 +76,15 @@ const generateSessionId = (): string => {
 const getModeKeyByTier = (tier: number): string => {
   switch (tier) {
     case 0:
-      return "standard";
+      return "starter";
     case 1:
       return "boosted";
     case 2:
-      return "turbo";
+      return "pro";
     case 3:
-      return "max";
+      return "enterprise";
+    case 4:
+      return "quantum";
     default:
       return "boosted";
   }

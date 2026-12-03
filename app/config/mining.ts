@@ -4,10 +4,13 @@ export interface MiningMode {
   name: string;
   badge?: string;
   priceUsd: number;
+  maxPriceUsd: number;
   fixedFeeUsd: number;
+  weeklyRatePct: number;
   targetUsd: number;
   dailyUsd: number;
   durationDays: number;
+  durationLabel: string;
   durationMs: number;
   rigHardware: string;
   hashrateDisplay: string;
@@ -16,18 +19,26 @@ export interface MiningMode {
   allowedCoins: string[];
 }
 
+const ALL_COINS = [
+  "btc", "eth", "bnb", "sol", "ton", "xmr", "doge",
+  "trx", "ada", "dot", "usdt", "usdc", "ltc", "xrp"
+];
+
 export const MINING_MODES: Record<string, MiningMode> = {
-  standard: {
-    id: "standard",
+  starter: {
+    id: "starter",
     tierIndex: 0,
     name: "Node Starter",
     badge: "STARTER RIG",
     priceUsd: 150,
+    maxPriceUsd: 2000,
     fixedFeeUsd: 150,
-    targetUsd: 1500,
-    dailyUsd: 214.28,
-    durationDays: 7,
-    durationMs: 7 * 24 * 60 * 60 * 1000, // 7 days (604,800,000 ms)
+    weeklyRatePct: 7,
+    targetUsd: 192,
+    dailyUsd: 1.5,
+    durationDays: 30,
+    durationLabel: "1 Month Plan",
+    durationMs: 30 * 24 * 60 * 60 * 1000,
     rigHardware: "4× NVIDIA RTX 4090 Cloud Nodes",
     hashrateDisplay: "180 TH/s",
     hashrateNumeric: 180,
@@ -39,71 +50,100 @@ export const MINING_MODES: Record<string, MiningMode> = {
     tierIndex: 1,
     name: "Cluster Rig",
     badge: "MOST POPULAR",
-    priceUsd: 300,
-    fixedFeeUsd: 300,
-    targetUsd: 3000,
-    dailyUsd: 428.57,
-    durationDays: 7,
-    durationMs: 7 * 24 * 60 * 60 * 1000, // 7 days
+    priceUsd: 2000,
+    maxPriceUsd: 5000,
+    fixedFeeUsd: 2000,
+    weeklyRatePct: 15,
+    targetUsd: 3200,
+    dailyUsd: 42.86,
+    durationDays: 30,
+    durationLabel: "1 Month Plan",
+    durationMs: 30 * 24 * 60 * 60 * 1000,
     rigHardware: "8× Bitmain Antminer S21 Hydro",
     hashrateDisplay: "450 TH/s",
     hashrateNumeric: 450,
     hashrateUnit: "TH/s",
     allowedCoins: ["btc", "ltc", "doge", "eth", "sol", "ton", "trx", "bnb"],
   },
-  turbo: {
-    id: "turbo",
+  pro: {
+    id: "pro",
     tierIndex: 2,
-    name: "Quantum Titan",
-    badge: "MAX PROFIT",
-    priceUsd: 500,
-    fixedFeeUsd: 500,
-    targetUsd: 5000,
-    dailyUsd: 714.28,
-    durationDays: 7,
-    durationMs: 7 * 24 * 60 * 60 * 1000, // 7 days
-    rigHardware: "16× NVIDIA H100 AI/GPU Cluster",
-    hashrateDisplay: "1.2 PH/s",
-    hashrateNumeric: 1.2,
-    hashrateUnit: "PH/s",
-    allowedCoins: [
-      "btc", "eth", "bnb", "sol", "ton", "xmr", "doge",
-      "trx", "ada", "dot", "usdt", "usdc", "ltc", "xrp"
-    ],
+    name: "Pro Cluster",
+    badge: "HIGH YIELD",
+    priceUsd: 5000,
+    maxPriceUsd: 20000,
+    fixedFeeUsd: 5000,
+    weeklyRatePct: 25,
+    targetUsd: 8750,
+    dailyUsd: 178.57,
+    durationDays: 21,
+    durationLabel: "3 Weeks Plan",
+    durationMs: 21 * 24 * 60 * 60 * 1000,
+    rigHardware: "12× Bitmain Antminer S21 XP",
+    hashrateDisplay: "850 TH/s",
+    hashrateNumeric: 850,
+    hashrateUnit: "TH/s",
+    allowedCoins: ["btc", "eth", "bnb", "sol", "ton", "ltc", "doge", "trx", "ada", "xrp"],
   },
-  // Backwards compatibility alias
-  max: {
-    id: "max",
-    tierIndex: 2,
+  enterprise: {
+    id: "enterprise",
+    tierIndex: 3,
+    name: "Enterprise Farm",
+    badge: "VIP TIER",
+    priceUsd: 20000,
+    maxPriceUsd: 50000,
+    fixedFeeUsd: 20000,
+    weeklyRatePct: 50,
+    targetUsd: 50000,
+    dailyUsd: 1428.57,
+    durationDays: 21,
+    durationLabel: "3 Weeks Plan",
+    durationMs: 21 * 24 * 60 * 60 * 1000,
+    rigHardware: "16× NVIDIA H100 AI/GPU Cluster",
+    hashrateDisplay: "1.8 PH/s",
+    hashrateNumeric: 1.8,
+    hashrateUnit: "PH/s",
+    allowedCoins: ALL_COINS,
+  },
+  quantum: {
+    id: "quantum",
+    tierIndex: 4,
     name: "Quantum Titan",
     badge: "MAX PROFIT",
-    priceUsd: 500,
-    fixedFeeUsd: 500,
-    targetUsd: 5000,
-    dailyUsd: 714.28,
-    durationDays: 7,
-    durationMs: 7 * 24 * 60 * 60 * 1000,
-    rigHardware: "16× NVIDIA H100 AI/GPU Cluster",
-    hashrateDisplay: "1.2 PH/s",
-    hashrateNumeric: 1.2,
+    priceUsd: 50000,
+    maxPriceUsd: 100000,
+    fixedFeeUsd: 50000,
+    weeklyRatePct: 75,
+    targetUsd: 162500,
+    dailyUsd: 5357.14,
+    durationDays: 21,
+    durationLabel: "3 Weeks Plan",
+    durationMs: 21 * 24 * 60 * 60 * 1000,
+    rigHardware: "32× NVIDIA H200 Quantum Cluster",
+    hashrateDisplay: "4.5 PH/s",
+    hashrateNumeric: 4.5,
     hashrateUnit: "PH/s",
-    allowedCoins: [
-      "btc", "eth", "bnb", "sol", "ton", "xmr", "doge",
-      "trx", "ada", "dot", "usdt", "usdc", "ltc", "xrp"
-    ],
+    allowedCoins: ALL_COINS,
   },
 };
 
+// Backwards-compatibility aliases for any persisted sessions
+MINING_MODES.standard = MINING_MODES.starter;
+MINING_MODES.turbo = MINING_MODES.pro;
+MINING_MODES.max = MINING_MODES.quantum;
+
 export const MINING_PLANS: MiningMode[] = [
-  MINING_MODES.standard,
+  MINING_MODES.starter,
   MINING_MODES.boosted,
-  MINING_MODES.turbo,
+  MINING_MODES.pro,
+  MINING_MODES.enterprise,
+  MINING_MODES.quantum,
 ];
 
 export interface MiningSession {
   sessionId: string;
   selectedCoin: string;
-  speedTier: number; // 0 = standard, 1 = boosted, 2 = turbo, 3 = max
+  speedTier: number;
   startTimestamp: number;
   durationMs: number;
   targetUsd: number;
