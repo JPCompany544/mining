@@ -28,7 +28,7 @@ const INFRA_TIERS: InfraTier[] = [
     image: "/assets/infra/infra-starter.jpg",
     imageAlt: "Node Starter — Symmetrical Corridor Perspective",
     imageLabel: "Symmetrical Corridor Perspective",
-    pairedTier: "Node Starter ($150 – $2,000 | 30-Day Contract | 120 TH/s – 140 TH/s)",
+    pairedTier: "Node Starter ($150 | 7-Day Contract | $1,500 Return)",
     headline: "Enterprise-Grade Compute, Accessible From Day One.",
     paragraphs: [
       "Step directly onto the primary compute floor without the noise, heat, or hardware management of running physical rigs at home. Every Starter Node allocation runs inside climate-controlled, high-security server corridors engineered for continuous 24/7 operation. Cold-aisle containment channels filtered, temperature-regulated air straight into the intake fans of next-generation ASIC units, preventing thermal throttling and keeping hash delivery flat around the clock.",
@@ -48,7 +48,7 @@ const INFRA_TIERS: InfraTier[] = [
     image: "/assets/infra/infra-warehouse.jpg",
     imageAlt: "Industrial Warehouse Rack Rows — Elevated Wide Angle",
     imageLabel: "Industrial Warehouse Rack Rows",
-    pairedTier: "Cluster Rig ($2,000 – $5,000 | 30-Day Contract | 450 TH/s)",
+    pairedTier: "Cluster Rig ($300 | 7-Day Contract | $3,000 Return)",
     headline: "High-Density Warehouse Scale Built for Continuous Output.",
     paragraphs: [
       "Real cloud mining performance comes down to density, airflow volume, and power distribution at scale. Our main warehouse halls house thousands of synchronized ASIC miners arranged in precision-engineered rack rows, designed to move massive volumes of air across tightly packed hashboards while keeping energy overhead low. Heavy-duty busbar power delivery runs overhead along every row, eliminating voltage drop and ensuring every machine operates at peak clock stability.",
@@ -68,7 +68,7 @@ const INFRA_TIERS: InfraTier[] = [
     image: "/assets/infra/infra-liquid-bay.jpg",
     imageAlt: "Liquid-Cooled ASIC Hardware Bay — Coolant Lines & Blades",
     imageLabel: "Liquid-Cooled ASIC Hardware Bay",
-    pairedTier: "Pro Cluster ($5,000 – $20,000 | 23-Day Contract | 450 TH/s – 1.6 PH/s)",
+    pairedTier: "Pro Cluster ($500 – $5,000 | 3-Week Contract | 35% Return)",
     headline: "Closed-Loop Liquid Cooling for Zero Thermal Throttling.",
     paragraphs: [
       "Air cooling hits a physical wall when ambient temperatures climb or hardware density pushes into the megawatt range. Our Scale Cluster tier eliminates that bottleneck by shifting compute onto direct-to-chip, closed-loop liquid-cooled ASIC bays. Color-coded supply and return manifolds circulate chilled coolant directly across custom cold plates mounted on every hashboard, pulling heat away from the silicon chips far faster than fans ever could.",
@@ -88,7 +88,7 @@ const INFRA_TIERS: InfraTier[] = [
     image: "/assets/infra/infra-facility.jpg",
     imageAlt: "Data Center Exterior & Cooling Yard — Wide Aerial Facility View",
     imageLabel: "Data Center Exterior & Cooling Yard",
-    pairedTier: "Enterprise Farm ($20,000 – $50,000 | 21-Day Contract | 1.7 PH/s – 4.5 PH/s)",
+    pairedTier: "Enterprise Farm ($5,000 – $20,000 | 21-Day Contract | 1.7 PH/s – 4.5 PH/s)",
     headline: "Submerged Immersion Engineering & Dedicated Pod Isolation.",
     paragraphs: [
       "At the institutional level, hardware longevity and electrical purity define net profitability. Inside our immersion tanks, high-density ASIC boards are completely submerged in crystal-clear, non-conductive dielectric fluid. Stripped of dust, oxidation, humidity, and mechanical fan vibration, the silicon operates in a silent, thermally uniform bath where heat is transferred directly into the fluid and cycled out through industrial plate heat exchangers.",
@@ -108,7 +108,7 @@ const INFRA_TIERS: InfraTier[] = [
     image: "/assets/infra/infra-closeup.jpg",
     imageAlt: "Liquid-Cooled ASIC Hardware Bay — Close-Up Hardware Detail",
     imageLabel: "Immersion & Hydro Hardware Detail",
-    pairedTier: "Quantum Titan ($50,000 – $100,000+ | 30-Day Contract | 5.0+ PH/s)",
+    pairedTier: "Quantum Titan ($20,000 – $50,000 | 3-Week Contract | 5.0+ PH/s)",
     headline: "Substation-Backed Industrial Scale From the Ground Up.",
     paragraphs: [
       "True infrastructure credibility starts outside the server hall—at the substation, transformer yard, and industrial chiller banks that keep megawatts of compute online year-round. Our flagship campus is built on purpose-engineered industrial land with direct high-voltage grid interconnects, N+1 dry-cooler and adiabatic chiller arrays, and perimeter security designed for continuous heavy-load operation. Every megawatt entering the yard is metered, conditioned, and distributed through redundant switchgear to guarantee uninterrupted power delivery.",

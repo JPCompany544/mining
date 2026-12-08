@@ -562,9 +562,9 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="fc-metric-item">
-              <span className="fcm-label">Weekly Return ({activePlan.weeklyRatePct}%)</span>
+              <span className="fcm-label">Plan Return</span>
               <div className="fcm-val green-text">
-                +${Math.round(activePlan.dailyUsd).toLocaleString()} / day
+                {activePlan.returnLabel}
               </div>
               {/* Invisible hidden volatile refs preserved for engine calculations */}
               <div style={{ display: "none" }}>
@@ -592,7 +592,7 @@ export default function DashboardPage() {
           <div className="bento-tile">
             <div className="bento-content">
               <span className="bento-label">Plan Terms</span>
-              <span className="bento-value">{activePlan.weeklyRatePct}% Weekly · {activePlan.durationLabel}</span>
+              <span className="bento-value">{activePlan.returnLabel} · {activePlan.durationLabel}</span>
             </div>
           </div>
           <div className="bento-tile">
@@ -790,11 +790,15 @@ export default function DashboardPage() {
                   >
                     <div className="fmb-card-header">
                       <span className="fmb-badge">{plan.badge}</span>
-                      <span className="fmb-price">${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()}</span>
+                      <span className="fmb-price">
+                        {plan.priceUsd === plan.maxPriceUsd
+                          ? `$${plan.priceUsd.toLocaleString()}`
+                          : `$${plan.priceUsd.toLocaleString()} – $${plan.maxPriceUsd.toLocaleString()}`}
+                      </span>
                     </div>
                     <div className="fmb-plan-name">{plan.name}</div>
                     <div className="fmb-plan-yield">
-                      <strong>{plan.weeklyRatePct}% weekly</strong> · {plan.durationLabel}
+                      <strong>{plan.returnLabel}</strong> · {plan.durationLabel}
                     </div>
                     <div className="fmb-specs">
                       <span>{plan.rigHardware}</span> · <span style={{ color: "#ffae19" }}>{plan.hashrateDisplay}</span>

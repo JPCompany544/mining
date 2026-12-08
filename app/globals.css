@@ -3076,7 +3076,7 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.52;
+  opacity: 0.82;
   filter: saturate(0.95) contrast(1.06);
 }
 
@@ -3085,9 +3085,9 @@ body {
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.72) 52%,
-    rgba(255, 255, 255, 0.28) 100%
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.56) 52%,
+    rgba(255, 255, 255, 0.14) 100%
   );
 }
 
@@ -3103,28 +3103,28 @@ body {
   gap: 1.15rem;
 }
 
-.itc-pill-light {
+/* Clean Editorial Hairline Eyebrow (Replaces Generic Green-Dot Pills) */
+.editorial-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.06);
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  color: #0f172a;
+  gap: 10px;
   font-family: 'Orbitron', sans-serif;
   font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
-.itc-dot-green {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #16a34a;
-  box-shadow: 0 0 8px rgba(22, 163, 74, 0.6);
+.editorial-kicker-dark {
+  color: #475569;
+}
+
+.editorial-rule {
+  width: 24px;
+  height: 1.5px;
+  background: #EC7505;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .itc-title-dark {

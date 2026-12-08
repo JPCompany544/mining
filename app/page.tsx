@@ -38,7 +38,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What are the mining plans and expected earnings?',
-    a: 'We offer five flexible plans: Node Starter ($150 – $2,000, 7% weekly, 1 month), Cluster Rig ($2,000 – $5,000, 15% weekly, 1 month), Pro Cluster ($5,000 – $20,000, 25% weekly, 3 weeks), Enterprise Farm ($20,000 – $50,000, 50% weekly, 3 weeks), and Quantum Titan ($50,000 – $100,000, 75% weekly, 3 weeks).',
+    a: 'We offer five transparent plans: Node Starter ($150, targeting $1,500 after 7 days), Cluster Rig ($300, targeting $3,000 after 7 days), Pro Cluster ($500 – $5,000, 35% for 3 weeks), Enterprise Farm ($5,000 – $20,000, 50% weekly for 3 weeks), and Quantum Titan ($20,000 – $50,000, 75% weekly for 3 weeks).',
   },
   {
     q: 'Why do you store data only in localStorage?',
@@ -295,9 +295,9 @@ export default function Home() {
 
         <div className="container infra-torn-inner fade-up visible">
           <div className="itc-content">
-            <div className="itc-pill-light">
-              <span className="itc-dot-green" />
-              GLOBAL DATACENTER INFRASTRUCTURE
+            <div className="editorial-kicker editorial-kicker-dark">
+              <span className="editorial-rule" />
+              PHYSICAL FLEET ARCHITECTURE
             </div>
 
             <h2 className="itc-title-dark">
@@ -401,14 +401,16 @@ export default function Home() {
               {/* Calm 3-Metric Highlight Strip */}
               <div className="psc-metrics">
                 <div className="psc-metric">
-                  <span className="psc-metric-label">Deposit Range</span>
+                  <span className="psc-metric-label">Deposit</span>
                   <span className="psc-metric-val">
-                    ${currentStagePlan.priceUsd.toLocaleString()} – ${currentStagePlan.maxPriceUsd.toLocaleString()}
+                    {currentStagePlan.priceUsd === currentStagePlan.maxPriceUsd
+                      ? `$${currentStagePlan.priceUsd.toLocaleString()}`
+                      : `$${currentStagePlan.priceUsd.toLocaleString()} – $${currentStagePlan.maxPriceUsd.toLocaleString()}`}
                   </span>
                 </div>
                 <div className="psc-metric">
-                  <span className="psc-metric-label">Weekly Return</span>
-                  <span className="psc-metric-val psc-accent">{currentStagePlan.weeklyRatePct}% / week</span>
+                  <span className="psc-metric-label">Return</span>
+                  <span className="psc-metric-val psc-accent">{currentStagePlan.returnLabel}</span>
                 </div>
                 <div className="psc-metric">
                   <span className="psc-metric-label">Contract Term</span>
@@ -557,9 +559,9 @@ export default function Home() {
       <section id="advisor" className="advisor-section">
         <div className="container advisor-inner fade-up visible">
           <div className="advisor-content">
-            <div className="advisor-status-pill">
-              <span className="advisor-status-dot" />
-              ADVISOR DESK ONLINE · 24/7
+            <div className="editorial-kicker editorial-kicker-dark">
+              <span className="editorial-rule" />
+              DEDICATED CONCIERGE
             </div>
 
             <h2 className="advisor-title">

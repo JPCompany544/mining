@@ -482,8 +482,13 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                   {currentUser ? "Confirm Your Plan" : "Create Your Account"}
                 </h3>
                 <p className="plan-modal-sub">
-                  Deposit <strong style={{ color: "#ffae19" }}>${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()}</strong> to earn{" "}
-                  <strong style={{ color: "#22c55e" }}>{plan.weeklyRatePct}% weekly</strong> ({plan.durationLabel}).
+                  Deposit{" "}
+                  <strong style={{ color: "#ffae19" }}>
+                    {plan.priceUsd === plan.maxPriceUsd
+                      ? `$${plan.priceUsd.toLocaleString()}`
+                      : `$${plan.priceUsd.toLocaleString()} – $${plan.maxPriceUsd.toLocaleString()}`}
+                  </strong>{" "}
+                  for <strong style={{ color: "#22c55e" }}>{plan.returnLabel}</strong>.
                 </p>
               </div>
 
@@ -517,12 +522,16 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                       <strong>{plan.name}</strong>
                     </div>
                     <div className="pms-row">
-                      <span>Deposit Range:</span>
-                      <strong style={{ color: "#ffae19" }}>${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()} USD</strong>
+                      <span>{plan.priceUsd === plan.maxPriceUsd ? "Plan Deposit:" : "Deposit Range:"}</span>
+                      <strong style={{ color: "#ffae19" }}>
+                        {plan.priceUsd === plan.maxPriceUsd
+                          ? `$${plan.priceUsd.toLocaleString()} USD`
+                          : `$${plan.priceUsd.toLocaleString()} – $${plan.maxPriceUsd.toLocaleString()} USD`}
+                      </strong>
                     </div>
                     <div className="pms-row">
-                      <span>Weekly Return:</span>
-                      <strong style={{ color: "#22c55e" }}>{plan.weeklyRatePct}% Weekly ({plan.durationLabel})</strong>
+                      <span>Expected Return:</span>
+                      <strong style={{ color: "#22c55e" }}>{plan.returnLabel}</strong>
                     </div>
                   </div>
 
@@ -655,12 +664,16 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                         <strong>{plan.name}</strong>
                       </div>
                       <div className="pms-row">
-                        <span>Deposit Range:</span>
-                        <strong style={{ color: "#ffae19" }}>${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()} USD</strong>
+                        <span>{plan.priceUsd === plan.maxPriceUsd ? "Plan Deposit:" : "Deposit Range:"}</span>
+                        <strong style={{ color: "#ffae19" }}>
+                          {plan.priceUsd === plan.maxPriceUsd
+                            ? `$${plan.priceUsd.toLocaleString()} USD`
+                            : `$${plan.priceUsd.toLocaleString()} – $${plan.maxPriceUsd.toLocaleString()} USD`}
+                        </strong>
                       </div>
                       <div className="pms-row">
-                        <span>Weekly Return:</span>
-                        <strong style={{ color: "#22c55e" }}>{plan.weeklyRatePct}% Weekly ({plan.durationLabel})</strong>
+                        <span>Expected Return:</span>
+                        <strong style={{ color: "#22c55e" }}>{plan.returnLabel}</strong>
                       </div>
                     </div>
 
@@ -710,66 +723,70 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                 <div className="pro-summary-right">
                   <span className="pro-plan-price">${validInvestment.toLocaleString()} USD</span>
                   <span className="pro-plan-payout">
-                    +${weeklyEstimatedUsd.toLocaleString()}/wk ({plan.weeklyRatePct}%) · {plan.durationLabel}
+                    {plan.priceUsd === plan.maxPriceUsd
+                      ? plan.returnLabel
+                      : `+$${weeklyEstimatedUsd.toLocaleString()}/wk · ${plan.returnLabel}`}
                   </span>
                 </div>
               </div>
 
-              {/* Investment Amount Selector */}
-              <div className="pro-invest-box">
-                <div className="pro-invest-header">
-                  <label htmlFor="investAmountInput" className="pro-section-title" style={{ marginBottom: 0 }}>
-                    Investment Amount (USD)
-                  </label>
-                  <span className="pro-invest-range">
-                    Range: ${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()}
-                  </span>
-                </div>
-
-                <div className="pro-invest-input-row">
-                  <div className="pro-invest-input-wrap">
-                    <span className="pro-invest-currency">$</span>
-                    <input
-                      id="investAmountInput"
-                      type="number"
-                      min={plan.priceUsd}
-                      max={plan.maxPriceUsd}
-                      step={50}
-                      value={investmentAmount}
-                      onChange={(e) => setInvestmentAmount(Number(e.target.value))}
-                      onBlur={() => setInvestmentAmount(validInvestment)}
-                      className="pro-invest-input"
-                    />
+              {/* Investment Amount Selector (Only for range-based plans) */}
+              {plan.maxPriceUsd > plan.priceUsd && (
+                <div className="pro-invest-box">
+                  <div className="pro-invest-header">
+                    <label htmlFor="investAmountInput" className="pro-section-title" style={{ marginBottom: 0 }}>
+                      Investment Amount (USD)
+                    </label>
+                    <span className="pro-invest-range">
+                      Range: ${plan.priceUsd.toLocaleString()} – ${plan.maxPriceUsd.toLocaleString()}
+                    </span>
                   </div>
-                  <div className="pro-invest-presets">
-                    {[
-                      plan.priceUsd,
-                      Math.round((plan.priceUsd + plan.maxPriceUsd) / 2 / 50) * 50,
-                      plan.maxPriceUsd,
-                    ].map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        className={`pro-invest-preset ${validInvestment === preset ? "active" : ""}`}
-                        onClick={() => setInvestmentAmount(preset)}
-                      >
-                        ${preset.toLocaleString()}
-                      </button>
-                    ))}
-                  </div>
-                </div>
 
-                <input
-                  type="range"
-                  min={plan.priceUsd}
-                  max={plan.maxPriceUsd}
-                  step={50}
-                  value={validInvestment}
-                  onChange={(e) => setInvestmentAmount(Number(e.target.value))}
-                  className="pro-invest-slider"
-                  aria-label="Adjust investment amount"
-                />
-              </div>
+                  <div className="pro-invest-input-row">
+                    <div className="pro-invest-input-wrap">
+                      <span className="pro-invest-currency">$</span>
+                      <input
+                        id="investAmountInput"
+                        type="number"
+                        min={plan.priceUsd}
+                        max={plan.maxPriceUsd}
+                        step={50}
+                        value={investmentAmount}
+                        onChange={(e) => setInvestmentAmount(Number(e.target.value))}
+                        onBlur={() => setInvestmentAmount(validInvestment)}
+                        className="pro-invest-input"
+                      />
+                    </div>
+                    <div className="pro-invest-presets">
+                      {[
+                        plan.priceUsd,
+                        Math.round((plan.priceUsd + plan.maxPriceUsd) / 2 / 50) * 50,
+                        plan.maxPriceUsd,
+                      ].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          className={`pro-invest-preset ${validInvestment === preset ? "active" : ""}`}
+                          onClick={() => setInvestmentAmount(preset)}
+                        >
+                          ${preset.toLocaleString()}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <input
+                    type="range"
+                    min={plan.priceUsd}
+                    max={plan.maxPriceUsd}
+                    step={50}
+                    value={validInvestment}
+                    onChange={(e) => setInvestmentAmount(Number(e.target.value))}
+                    className="pro-invest-slider"
+                    aria-label="Adjust investment amount"
+                  />
+                </div>
+              )}
 
               {/* Currency Selector (Horizontal scrollable on mobile) */}
               <div className="pro-coin-selector-wrap">
