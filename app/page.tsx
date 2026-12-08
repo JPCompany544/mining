@@ -750,8 +750,8 @@ export default function Home() {
                   <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"></path>
                 </svg>
               </div>
-              <h3>Transparent 10× ROI</h3>
-              <p>Fixed contract pricing: $150 → $1,500 · $300 → $3,000 · $500 → $5,000. Transparent daily yield.</p>
+              <h3>Transparent Yield</h3>
+              <p>Clear fixed &amp; tiered pricing: Node Starter ($150 → $1,500), Cluster Rig ($300 → $3,000), and Pro–Quantum tiers up to 75% weekly.</p>
             </div>
           </div>
         </div>
@@ -769,7 +769,7 @@ export default function Home() {
               <div className="step-num">01</div>
               <div className="step-content">
                 <h3>Select a Plan</h3>
-                <p>Choose from Node Starter ($150), Cluster Rig ($300), or Quantum Titan ($500)</p>
+                <p>Choose from Node Starter ($150), Cluster Rig ($300), Pro Cluster ($500–$5,000), Enterprise Farm, or Quantum Titan</p>
               </div>
             </div>
             <div className="step">
