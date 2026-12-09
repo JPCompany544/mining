@@ -7,6 +7,7 @@ import { MINING_PLANS, MiningMode } from "./config/mining";
 import PlanEmailModal from "./components/PlanEmailModal";
 import WithdrawalModal from "./components/WithdrawalModal";
 import UnpaidBanner from "./components/UnpaidBanner";
+import RecentWithdrawalsSection from "./components/RecentWithdrawalsSection";
 import { trackActivity } from "@/lib/activity/trackClient";
 
 // FAQ item component - Memoized to prevent parent re-render propagation
@@ -638,6 +639,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ─── RECENT VERIFIED WITHDRAWALS FEED ─── */}
+      <RecentWithdrawalsSection />
 
       {/* ─── KNOWLEDGE / PRIVACY SECTION ─── */}
       <section id="privacy" className="knowledge-section">

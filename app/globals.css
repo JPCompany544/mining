@@ -8658,3 +8658,332 @@ body {
   line-height: 1.4;
 }
 
+/* ==========================================================================
+   Recent Verified Withdrawals Feed (Homepage after Dedicated Support)
+   ========================================================================== */
+.rw-section {
+  position: relative;
+  width: 100%;
+  background: #030712;
+  padding: 4.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  overflow-x: hidden;
+}
+
+.rw-head-wrap,
+.rw-board-shell {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.rw-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.rw-header-left {
+  max-width: 620px;
+}
+
+.rw-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0.45rem 0 0.55rem;
+  letter-spacing: -0.01em;
+}
+
+.rw-subtitle {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #94a3b8;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.rw-board {
+  background: rgba(10, 15, 29, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.rw-table-head {
+  display: grid;
+  grid-template-columns: 1.25fr 1.35fr 1.1fr 1.25fr 0.8fr;
+  gap: 1rem;
+  padding: 0.95rem 1.4rem;
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+.rw-head-status {
+  text-align: right;
+}
+
+.rw-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.rw-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1.35fr 1.1fr 1.25fr 0.8fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  transition: background-color 0.25s ease;
+}
+
+.rw-row:last-child {
+  border-bottom: none;
+}
+
+.rw-row:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.rw-row-fresh {
+  animation: rwRowEnter 0.55s ease-out;
+}
+
+@keyframes rwRowEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+    background: rgba(34, 197, 94, 0.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    background: transparent;
+  }
+}
+
+.rw-cell {
+  min-width: 0;
+}
+
+.rw-user-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.rw-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 174, 25, 0.14);
+  border: 1px solid rgba(255, 174, 25, 0.35);
+  color: #ffae19;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rw-user-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rw-amount-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.rw-amount-crypto {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.rw-currency {
+  color: #ffae19;
+}
+
+.rw-amount-usd {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.rw-plan-pill {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rw-date-text {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.rw-status-cell {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rw-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.13);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #4ade80;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .rw-section {
+    padding: 3rem 0 2.5rem;
+  }
+
+  .rw-head-wrap {
+    padding: 0 1rem;
+  }
+
+  .rw-header {
+    margin-bottom: 1.25rem;
+  }
+
+  /* End-to-end full-bleed ledger on mobile: zero outer container box */
+  .rw-board-shell {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .rw-board {
+    background: transparent;
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .rw-table-head {
+    display: none;
+  }
+
+  .rw-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "user user amount"
+      "plan date status";
+    gap: 0.5rem 0.65rem;
+    padding: 0.95rem 1rem;
+    background: rgba(8, 13, 26, 0.72);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .rw-row:nth-child(even) {
+    background: rgba(4, 8, 18, 0.92);
+  }
+
+  .rw-user-cell {
+    grid-area: user;
+  }
+
+  .rw-amount-cell {
+    grid-area: amount;
+    text-align: right;
+  }
+
+  .rw-amount-wrap {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.05rem;
+  }
+
+  .rw-amount-crypto {
+    font-size: 0.88rem;
+  }
+
+  .rw-amount-usd {
+    font-size: 0.78rem;
+  }
+
+  .rw-plan-cell {
+    grid-area: plan;
+  }
+
+  .rw-plan-pill {
+    padding: 0.22rem 0.55rem;
+    font-size: 0.76rem;
+    border-radius: 6px;
+  }
+
+  .rw-date-cell {
+    grid-area: date;
+    align-self: center;
+  }
+
+  .rw-date-text {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rw-status-cell {
+    grid-area: status;
+    justify-content: flex-end;
+    align-self: center;
+  }
+
+  .rw-verified-badge {
+    padding: 0.24rem 0.58rem;
+    font-size: 0.6rem;
+  }
+}
+
+
