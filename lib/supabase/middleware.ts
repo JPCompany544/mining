@@ -46,10 +46,15 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  // 2. Redirect logged-in users away from /login, /register, and /forgot-password to /dashboard
+  // 2. Redirect logged-in users away from /login, /register, and /forgot-password
   if (user && (pathname === '/login' || pathname === '/register' || pathname === '/forgot-password')) {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = '/dashboard';
+    const requestedRedirect = request.nextUrl.searchParams.get('redirect');
+    redirectUrl.pathname =
+      pathname === '/login' && requestedRedirect && requestedRedirect.startsWith('/')
+        ? requestedRedirect
+        : '/dashboard';
+    redirectUrl.search = '';
     return NextResponse.redirect(redirectUrl);
   }
 

@@ -7,6 +7,8 @@ export interface UserPreferences {
   userEmail?: string;
   isPlanPaid?: boolean;
   paidTier?: number;
+  isFreeTrial?: boolean;
+  trialEndsAt?: number;
 }
 
 export interface VisualPersistedState {

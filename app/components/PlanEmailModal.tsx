@@ -4,9 +4,11 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation";
 import { MiningMode } from "../config/mining";
 import { useMiningStore } from "../store/useMiningStore";
+import { PAYMENT_OPTIONS, PaymentCoin, formatCryptoForOption } from "../config/paymentOptions";
 import { createClient } from "@/lib/supabase/client";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { ensureMinerProfile } from "@/lib/supabase/minerProfile";
+import { trackActivity } from "@/lib/activity/trackClient";
 import Portal from "./Portal";
 
 interface PlanEmailModalProps {
@@ -14,64 +16,6 @@ interface PlanEmailModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-type PaymentCoin = "usdt" | "btc" | "eth" | "sol" | "usdc";
-
-const PAYMENT_OPTIONS: Record<
-  PaymentCoin,
-  {
-    name: string;
-    symbol: string;
-    network: string;
-    address: string;
-    price: number;
-    badge?: string;
-    icon: string;
-  }
-> = {
-  usdt: {
-    name: "Tether",
-    symbol: "USDT",
-    network: "Tron (TRC-20)",
-    address: "TNFSYEcBC31GPFkyU9HctqHAiUJHJhRRtt",
-    price: 1.0,
-    badge: "Recommended · Lowest Fees",
-    icon: "https://cdn.brandfetch.io/idpu_p285y/theme/light/symbol.svg?c=1bxeo22dfwv2aavbiluvm033f4zNejqr--q",
-  },
-  btc: {
-    name: "Bitcoin",
-    symbol: "BTC",
-    network: "Bitcoin Network",
-    address: "bc1qcarhm28ha7vk9qg3w2u58nvpeda5d3nwcukes2",
-    price: 77958,
-    icon: "https://cdn.brandfetch.io/idkbqeYUg6/theme/dark/symbol.svg?c=1bxeo22dfwv2aavbiluvm033f4zNejqr--q",
-  },
-  eth: {
-    name: "Ethereum",
-    symbol: "ETH",
-    network: "Ethereum (ERC-20)",
-    address: "0x365242Ee2522aE9ac12485Ba41e1F10B5400B930",
-    price: 2143,
-    icon: "https://cdn.brandfetch.io/idhZINDHvW/theme/dark/logo.svg?c=1bxeo22dfwv2aavbiluvm033f4zNejqr--q",
-  },
-  sol: {
-    name: "Solana",
-    symbol: "SOL",
-    network: "Solana Network",
-    address: "G1Qi5LiLEcFLzS8jbaRtD2jXrKk8C1zWDeY3fqmrPGXF",
-    price: 86.96,
-    badge: "Fastest (~3 sec)",
-    icon: "https://cdn.brandfetch.io/ide0NUuTHO/theme/light/symbol.svg?c=1bxeo22dfwv2aavbiluvm033f4zNejqr--q",
-  },
-  usdc: {
-    name: "USD Coin",
-    symbol: "USDC",
-    network: "Ethereum (ERC-20)",
-    address: "0x365242Ee2522aE9ac12485Ba41e1F10B5400B930",
-    price: 1.0,
-    icon: "https://cdn.brandfetch.io/iduqAVaA_O/theme/dark/symbol.svg?c=1bxeo22dfwv2aavbiluvm033f4zNejqr--q",
-  },
-};
 
 function playSoundChime() {
   if (typeof window === "undefined") return;
@@ -128,6 +72,7 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
 
   const setUserEmail = useMiningStore((s) => s.setUserEmail);
   const setPlanPaid = useMiningStore((s) => s.setPlanPaid);
+  const startFreeTrial = useMiningStore((s) => s.startFreeTrial);
   const existingEmail = useMiningStore((s) => s.userEmail);
   const { isConfigured, siteUrl } = getSupabaseEnv();
 
@@ -216,20 +161,24 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
   // Calculate exact crypto payment amount
   const cryptoAmount = useMemo(() => {
     if (!plan) return "0";
-    const amount = validInvestment / activeOption.price;
-    if (activeOption.symbol === "BTC") return amount.toFixed(6);
-    if (activeOption.symbol === "ETH") return amount.toFixed(5);
-    if (activeOption.symbol === "SOL") return amount.toFixed(4);
-    return amount.toFixed(2);
+    return formatCryptoForOption(validInvestment, activeOption);
   }, [plan, validInvestment, activeOption]);
 
-  const handleCopy = useCallback((text: string, type: "address" | "amount") => {
-    if (navigator?.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedType(type);
-      setTimeout(() => setCopiedType(null), 2200);
-    }
-  }, []);
+  const handleCopy = useCallback(
+    (text: string, type: "address" | "amount") => {
+      if (navigator?.clipboard) {
+        navigator.clipboard.writeText(text);
+        setCopiedType(type);
+        setTimeout(() => setCopiedType(null), 2200);
+        trackActivity(
+          type === "address" ? "copy_address" : "copy_amount",
+          `Copied deposit ${type} (${activeOption.symbol})`,
+          { plan: plan?.name, coin: activeOption.symbol, type }
+        );
+      }
+    },
+    [activeOption.symbol, plan?.name]
+  );
 
   // Handle Logged-In User Quick Proceed
   const handleProceedExisting = async () => {
@@ -369,12 +318,48 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
 
       // Success -> Advance to Step 2 Deposit Payment
       setUserEmail(cleanEmail);
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("chukohash_user_email", cleanEmail);
+        } catch {}
+      }
+      trackActivity(
+        authMode === "register" ? "auth_signup" : "auth_login",
+        `${authMode === "register" ? "Registered" : "Signed in"} (${cleanEmail})`,
+        { plan: plan?.name, email: cleanEmail }
+      );
       setAuthLoading(false);
       setStep(2);
     } catch (err: any) {
       setError(err.message || "Something went wrong. Please try again.");
       setAuthLoading(false);
     }
+  };
+
+  // Step 2: Start 2 Days Free Trial -> Unlock Dashboard Directly
+  const handleStartFreeTrial = () => {
+    if (!plan) return;
+    startFreeTrial(plan.tierIndex);
+    trackActivity("trial_started", `Started 2-Day Free Trial (${plan.name})`, {
+      plan: plan.name,
+      tierIndex: plan.tierIndex,
+    });
+    if (isConfigured) {
+      try {
+        const supabase = createClient();
+        supabase.auth
+          .updateUser({
+            data: {
+              free_trial_started: true,
+              free_trial_plan: plan.name,
+              free_trial_started_at: new Date().toISOString(),
+            },
+          })
+          .catch(() => {});
+      } catch {}
+    }
+    onClose();
+    router.push("/dashboard");
   };
 
   // Step 2: "I Have Paid" -> Step 3: Create deposit record & wait for admin confirmation
@@ -408,6 +393,16 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
       const data = await res.json();
       setDepositId(data.deposit.id);
       setVerificationStage(2);
+      trackActivity(
+        "deposit_submitted",
+        `Submitted $${validInvestment} ${activeOption.symbol} payment (${plan.name})`,
+        {
+          plan: plan.name,
+          amountUsd: validInvestment,
+          coin: activeOption.symbol,
+          depositId: data.deposit?.id,
+        }
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Something went wrong";
       setDepositError(msg);
@@ -730,6 +725,24 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                 </div>
               </div>
 
+              {/* Immediate 2-Day Free Trial CTA (Visible right away above the fold) */}
+              <div className="pro-trial-top-box">
+                <button
+                  type="button"
+                  className="pro-trial-btn"
+                  onClick={handleStartFreeTrial}
+                >
+                  Start 2 Days Free Trial →
+                </button>
+                <p className="pro-trial-note">
+                  Start mining immediately with zero upfront deposit.
+                </p>
+              </div>
+
+              <div className="pro-or-divider">
+                <span>OR PAY NOW TO ACTIVATE</span>
+              </div>
+
               {/* Investment Amount Selector (Only for range-based plans) */}
               {plan.maxPriceUsd > plan.priceUsd && (
                 <div className="pro-invest-box">
@@ -800,7 +813,14 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                         key={coinKey}
                         type="button"
                         className={`pro-coin-btn ${isSelected ? "selected" : ""}`}
-                        onClick={() => setSelectedCoin(coinKey)}
+                        onClick={() => {
+                          setSelectedCoin(coinKey);
+                          trackActivity("coin_selected", `Selected payment coin: ${opt.symbol}`, {
+                            coin: opt.symbol,
+                            network: opt.network,
+                            plan: plan?.name,
+                          });
+                        }}
                       >
                         <img
                           src={opt.icon}

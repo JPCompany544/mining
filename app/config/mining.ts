@@ -154,6 +154,7 @@ export interface MiningSession {
   durationMs: number;
   targetUsd: number;
   baseCoinPrice: number;
+  isTrialSession?: boolean;
 }
 
 export interface PastSession {

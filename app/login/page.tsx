@@ -86,9 +86,13 @@ function LoginForm() {
         }
         setSuccessMsg("Authentication successful! Entering cloud terminal...");
         setTimeout(() => {
+          if (redirectPath.startsWith("/admin")) {
+            window.location.assign(redirectPath);
+            return;
+          }
           router.push(redirectPath);
           router.refresh();
-        }, 500);
+        }, 400);
       }
     } catch (err: any) {
       setErrorMsg(err.message || "An unexpected error occurred during login.");

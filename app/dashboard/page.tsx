@@ -20,6 +20,7 @@ import PlanEmailModal from "../components/PlanEmailModal";
 import { createClient } from "@/lib/supabase/client";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { ensureMinerProfile } from "@/lib/supabase/minerProfile";
+import { trackActivity } from "@/lib/activity/trackClient";
 import type { MinerProfile } from "@/lib/types/miner";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 
@@ -66,6 +67,8 @@ export default function DashboardPage() {
   const userEmail = useMiningStore((s) => s.userEmail);
   const setUserEmail = useMiningStore((s) => s.setUserEmail);
   const isPlanPaid = useMiningStore((s) => s.isPlanPaid);
+  const isFreeTrial = useMiningStore((s) => s.isFreeTrial);
+  const trialEndsAt = useMiningStore((s) => s.trialEndsAt);
   const history = useMiningStore((s) => s.history);
 
   const displayHistory = useMemo(() => {
@@ -308,6 +311,7 @@ export default function DashboardPage() {
           minedAmount: finalCoinAmount,
           minedUsd: currentSession.targetUsd,
           speedTier: currentSession.speedTier,
+          isTrialSession: Boolean(currentSession.isTrialSession || isFreeTrial),
         };
 
         useMiningStore.getState().openWithdrawalModal(withdrawalPayload);
@@ -367,6 +371,7 @@ export default function DashboardPage() {
           minedAmount: minedCoin,
           minedUsd: minedUsd,
           speedTier: freshSession.speedTier,
+          isTrialSession: Boolean(freshSession.isTrialSession || isFreeTrial),
         };
 
         useMiningStore.getState().openWithdrawalModal(withdrawalPayload);
@@ -374,6 +379,10 @@ export default function DashboardPage() {
 
       resetMiningDisplay(coinId);
       stopMining(true);
+      trackActivity("mining_stopped", `Stopped mining ${coinId.toUpperCase()}`, {
+        coin: coinId,
+        plan: activePlan.name,
+      });
     } else {
       setMiningButtonActive(true);
       isMiningLiveRef.current = true;
@@ -383,8 +392,13 @@ export default function DashboardPage() {
         Notification.requestPermission().catch(() => {});
       }
       startMining(price);
+      trackActivity("mining_started", `Started mining ${selectedCoin.toUpperCase()} (${activePlan.name})`, {
+        coin: selectedCoin,
+        plan: activePlan.name,
+        isFreeTrial,
+      });
     }
-  }, [miningButtonActive, selectedCoin, stopVolatilityImmediately, stopHashrateImmediately, resetMiningDisplay, stopMining, startMining]);
+  }, [miningButtonActive, selectedCoin, activePlan.name, isFreeTrial, stopVolatilityImmediately, stopHashrateImmediately, resetMiningDisplay, stopMining, startMining]);
 
   const handleSaveEmail = (e: React.FormEvent) => {
     e.preventDefault();
@@ -477,20 +491,33 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        {/* ─── ACTIVATION BANNER IF UNPAID ─── */}
-        {!isPlanPaid && (
+        {/* ─── ACTIVATION BANNER IF UNPAID, OR FREE TRIAL RIBBON ─── */}
+        {!isPlanPaid ? (
           <div className="fintech-activation-bar">
             <div className="fab-info">
               <span className="fab-badge">NODE RESERVED</span>
               <span className="fab-text">
-                <strong>{activePlan.name} (${activePlan.priceUsd})</strong> node is reserved. Complete payment to activate remote mining.
+                <strong>{activePlan.name} (${activePlan.priceUsd.toLocaleString()})</strong> node is reserved. Complete payment to activate remote mining.
               </span>
             </div>
             <button className="fab-btn" onClick={() => setIsCheckoutOpen(true)}>
-              Activate Node (${activePlan.priceUsd}) →
+              Activate Node (${activePlan.priceUsd.toLocaleString()}) →
             </button>
           </div>
-        )}
+        ) : isFreeTrial ? (
+          <div className="fintech-trial-bar">
+            <div className="fab-info">
+              <span className="fab-badge trial">2-DAY FREE TRIAL</span>
+              <span className="fab-text">
+                <strong>{activePlan.name}</strong> trial active{" "}
+                {trialEndsAt ? `· Ends ${new Date(trialEndsAt).toLocaleDateString()}` : "· 48h Access"}.
+              </span>
+            </div>
+            <button className="fab-btn" onClick={() => setIsCheckoutOpen(true)}>
+              Upgrade Plan →
+            </button>
+          </div>
+        ) : null}
 
         {/* ─── 2. THE FIRST THING: MAIN WALLET / MINED BALANCE CARD (FINTECH HERO CARD) ─── */}
         <div className="fintech-card">
@@ -644,6 +671,10 @@ export default function DashboardPage() {
                       setSpeedTier(reqPlan.tierIndex);
                     }
                     setSelectedCoin(coin.id);
+                    trackActivity("token_selected", `Selected ${coin.name} (${coin.ticker}) to mine`, {
+                      coin: coin.id,
+                      ticker: coin.ticker,
+                    });
                   }}
                 >
                   <div className="fas-card-top">

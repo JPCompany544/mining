@@ -26,6 +26,7 @@ interface MiningStore {
     minedAmount: number;
     minedUsd: number;
     speedTier: number;
+    isTrialSession?: boolean;
   }>;
 
   // Withdrawal Modal centralized state
@@ -38,14 +39,18 @@ interface MiningStore {
     minedAmount: number;
     minedUsd: number;
     speedTier: number;
+    isTrialSession?: boolean;
   } | null;
 
   userEmail: string | null;
   isPlanPaid: boolean;
+  isFreeTrial: boolean;
+  trialEndsAt: number | null;
 
   // Actions
   setUserEmail: (email: string) => void;
   setPlanPaid: (isPaid: boolean, tier?: number) => void;
+  startFreeTrial: (tier?: number) => void;
   setSelectedCoin: (coin: string) => void;
   setSpeedTier: (tier: number) => void;
   startMining: (coinPrice: number) => void;
@@ -60,6 +65,7 @@ interface MiningStore {
     minedAmount: number;
     minedUsd: number;
     speedTier: number;
+    isTrialSession?: boolean;
   }) => void;
   closeWithdrawalModal: () => void;
   addUnpaidSession: (session: any) => void;
@@ -105,14 +111,23 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
 
   userEmail: null,
   isPlanPaid: false,
+  isFreeTrial: false,
+  trialEndsAt: null,
 
   setUserEmail: (email: string) => {
-    const { selectedCoin, speedTier, isPlanPaid } = get();
+    const { selectedCoin, speedTier, isPlanPaid, isFreeTrial, trialEndsAt } = get();
     set({ userEmail: email });
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem("chukohash_user_email", email);
-        savePreferences({ selectedCoin, speedTier, userEmail: email, isPlanPaid });
+        savePreferences({
+          selectedCoin,
+          speedTier,
+          userEmail: email,
+          isPlanPaid,
+          isFreeTrial,
+          trialEndsAt: trialEndsAt || undefined,
+        });
       } catch {}
     }
   },
@@ -120,16 +135,50 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
   setPlanPaid: (isPaid: boolean, tier?: number) => {
     const { selectedCoin, speedTier, userEmail } = get();
     const effectiveTier = tier !== undefined ? tier : speedTier;
-    set({ isPlanPaid: isPaid, speedTier: effectiveTier });
+    // Paying for a plan upgrades out of free-trial mode
+    const nextIsTrial = isPaid ? false : get().isFreeTrial;
+    set({ isPlanPaid: isPaid, speedTier: effectiveTier, isFreeTrial: nextIsTrial });
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem("chukohash_plan_paid", isPaid ? "true" : "false");
+        if (isPaid) {
+          localStorage.setItem("chukohash_free_trial", "false");
+        }
         savePreferences({
           selectedCoin,
           speedTier: effectiveTier,
           userEmail: userEmail || undefined,
           isPlanPaid: isPaid,
           paidTier: effectiveTier,
+          isFreeTrial: nextIsTrial,
+        });
+      } catch {}
+    }
+  },
+
+  startFreeTrial: (tier?: number) => {
+    const { selectedCoin, speedTier, userEmail } = get();
+    const effectiveTier = tier !== undefined ? tier : speedTier;
+    const trialEndsAt = Date.now() + 2 * 24 * 60 * 60 * 1000;
+    set({
+      isFreeTrial: true,
+      isPlanPaid: true,
+      speedTier: effectiveTier,
+      trialEndsAt,
+    });
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("chukohash_free_trial", "true");
+        localStorage.setItem("chukohash_trial_ends_at", String(trialEndsAt));
+        localStorage.setItem("chukohash_plan_paid", "true");
+        savePreferences({
+          selectedCoin,
+          speedTier: effectiveTier,
+          userEmail: userEmail || undefined,
+          isPlanPaid: true,
+          paidTier: effectiveTier,
+          isFreeTrial: true,
+          trialEndsAt,
         });
       } catch {}
     }
@@ -186,12 +235,15 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
   },
 
   startMining: (coinPrice) => {
-    const { selectedCoin, speedTier, isMining } = get();
+    const { selectedCoin, speedTier, isMining, isFreeTrial } = get();
     if (isMining) return;
 
     const modeKey = getModeKeyByTier(speedTier);
     const mode = MINING_MODES[modeKey];
     if (!mode) return;
+
+    const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
+    const trialTargetUsd = Number(Math.max(150, mode.dailyUsd * 2).toFixed(2));
 
     const sessionId = generateSessionId();
     const session: MiningSession = {
@@ -199,9 +251,10 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
       selectedCoin,
       speedTier,
       startTimestamp: Date.now(),
-      durationMs: mode.durationMs,
-      targetUsd: mode.targetUsd,
+      durationMs: isFreeTrial ? twoDaysMs : mode.durationMs,
+      targetUsd: isFreeTrial ? trialTargetUsd : mode.targetUsd,
       baseCoinPrice: coinPrice,
+      isTrialSession: isFreeTrial,
     };
 
     set({
@@ -274,9 +327,15 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
       } catch {}
     }
     let isPaid = false;
+    let isTrial = false;
+    let savedTrialEndsAt: number | null = null;
     try {
       const paidStr = localStorage.getItem("chukohash_plan_paid");
-      isPaid = paidStr === "true" || (prefs?.isPlanPaid === true);
+      const trialStr = localStorage.getItem("chukohash_free_trial");
+      const trialEndsStr = localStorage.getItem("chukohash_trial_ends_at");
+      isTrial = trialStr === "true" || prefs?.isFreeTrial === true;
+      savedTrialEndsAt = trialEndsStr ? parseInt(trialEndsStr, 10) : (prefs?.trialEndsAt ?? null);
+      isPaid = paidStr === "true" || prefs?.isPlanPaid === true || isTrial;
     } catch {}
 
     if (prefs) {
@@ -285,11 +344,13 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
         speedTier: prefs.paidTier !== undefined ? prefs.paidTier : prefs.speedTier,
         userEmail: email,
         isPlanPaid: isPaid,
+        isFreeTrial: isTrial,
+        trialEndsAt: savedTrialEndsAt,
       });
     } else if (email) {
-      set({ userEmail: email, isPlanPaid: isPaid });
+      set({ userEmail: email, isPlanPaid: isPaid, isFreeTrial: isTrial, trialEndsAt: savedTrialEndsAt });
     } else {
-      set({ isPlanPaid: isPaid });
+      set({ isPlanPaid: isPaid, isFreeTrial: isTrial, trialEndsAt: savedTrialEndsAt });
     }
 
     const savedHistory = loadHistory();
@@ -353,6 +414,7 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
             minedAmount: Number(minedCoin.toFixed(8)),
             minedUsd: Number(minedUsd.toFixed(2)),
             speedTier: session.speedTier,
+            isTrialSession: Boolean(session.isTrialSession || isTrial),
           };
 
           set({

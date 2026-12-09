@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MINING_PLANS, MiningMode } from "../config/mining";
 import PlanEmailModal from "../components/PlanEmailModal";
 import { useMiningStore } from "../store/useMiningStore";
+import { trackActivity } from "@/lib/activity/trackClient";
 
 interface InfraTier {
   id: string;
@@ -154,6 +155,11 @@ export default function InfrastructurePage() {
   const handleSelectTier = (tierIndex: number) => {
     const plan = MINING_PLANS[Math.min(tierIndex, MINING_PLANS.length - 1)] || MINING_PLANS[0];
     setSpeedTier(plan.tierIndex);
+    trackActivity("infra_tier_click", `Clicked Deploy ${plan.name} on Infrastructure Page`, {
+      tierIndex,
+      plan: plan.name,
+      priceUsd: plan.priceUsd,
+    });
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(

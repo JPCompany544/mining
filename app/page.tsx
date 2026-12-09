@@ -7,6 +7,7 @@ import { MINING_PLANS, MiningMode } from "./config/mining";
 import PlanEmailModal from "./components/PlanEmailModal";
 import WithdrawalModal from "./components/WithdrawalModal";
 import UnpaidBanner from "./components/UnpaidBanner";
+import { trackActivity } from "@/lib/activity/trackClient";
 
 // FAQ item component - Memoized to prevent parent re-render propagation
 const FaqItem = memo(function FaqItem({ question, answer }: { question: string; answer: string }) {
@@ -167,6 +168,11 @@ export default function Home() {
     setSpeedTier(plan.tierIndex);
     setSelectedPlanForModal(plan);
     setIsEmailModalOpen(true);
+    trackActivity("plan_click", `Selected ${plan.name} plan ($${plan.priceUsd.toLocaleString()})`, {
+      plan: plan.name,
+      priceUsd: plan.priceUsd,
+      tierIndex: plan.tierIndex,
+    });
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(
@@ -324,7 +330,11 @@ export default function Home() {
             </div>
 
             <div className="itc-actions">
-              <Link href="/infrastructure" className="itc-cta-btn-dark">
+              <Link
+                href="/infrastructure"
+                className="itc-cta-btn-dark"
+                onClick={() => trackActivity("infra_click", "Clicked Explore Mining Infrastructure")}
+              >
                 Explore Mining Infrastructure &amp; Plans →
               </Link>
             </div>
@@ -376,7 +386,10 @@ export default function Home() {
                   role="tab"
                   aria-selected={activePlanSlide === idx}
                   className={`plans-stage-tab ${activePlanSlide === idx ? "active" : ""}`}
-                  onClick={() => setActivePlanSlide(idx)}
+                  onClick={() => {
+                    setActivePlanSlide(idx);
+                    trackActivity("plan_slide", `Viewed tier tab: ${plan.name}`, { plan: plan.name, tierIndex: idx });
+                  }}
                 >
                   <span className="pst-num">0{idx + 1}</span>
                   <span className="pst-name">{plan.name}</span>
@@ -520,7 +533,13 @@ export default function Home() {
               <button
                 type="button"
                 className="psn-btn psn-next"
-                onClick={() => setActivePlanSlide((s) => Math.min(MINING_PLANS.length - 1, s + 1))}
+                onClick={() => {
+                  const nextIdx = Math.min(MINING_PLANS.length - 1, activePlanSlide + 1);
+                  setActivePlanSlide(nextIdx);
+                  trackActivity("plan_slide", `Next tier: ${MINING_PLANS[nextIdx].name}`, {
+                    plan: MINING_PLANS[nextIdx].name,
+                  });
+                }}
               >
                 <span>Next: {MINING_PLANS[activePlanSlide + 1].name}</span>
                 <svg
@@ -594,6 +613,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="advisor-cta-btn"
                 style={{ textDecoration: "none" }}
+                onClick={() => trackActivity("advisor_click", "Clicked Contact Dedicated Advisor (Telegram)")}
               >
                 Contact Dedicated Advisor →
               </a>
