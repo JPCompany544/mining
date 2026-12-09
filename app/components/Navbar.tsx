@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { useMiningStore } from "@/app/store/useMiningStore";
+import { disconnectAndRedirectToLogin } from "@/lib/auth/signOutClient";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 
 export default function Navbar() {
@@ -13,6 +14,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   const [user, setUser] = useState<{ email?: string; id: string } | null>(null);
 
   const setUserEmail = useMiningStore((s) => s.setUserEmail);
@@ -38,23 +40,11 @@ export default function Navbar() {
   };
 
   const handleSignOut = async () => {
+    if (disconnecting) return;
     setIsOpen(false);
-    if (!isConfigured) {
-      setUser(null);
-      router.push("/login");
-      return;
-    }
-
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      setUser(null);
-      router.push("/login");
-      router.refresh();
-    } catch (err) {
-      console.error("Sign out error", err);
-      router.push("/login");
-    }
+    setDisconnecting(true);
+    setUser(null);
+    await disconnectAndRedirectToLogin();
   };
 
   useEffect(() => {
@@ -157,10 +147,11 @@ export default function Navbar() {
                 type="button"
                 className="nav-logout-btn"
                 onClick={handleSignOut}
+                disabled={disconnecting}
                 title="Disconnect Node / Sign Out"
                 aria-label="Sign Out"
               >
-                ✕
+                {disconnecting ? "…" : "✕"}
               </button>
             </div>
           ) : (

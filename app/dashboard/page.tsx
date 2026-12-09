@@ -21,6 +21,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { ensureMinerProfile } from "@/lib/supabase/minerProfile";
 import { trackActivity } from "@/lib/activity/trackClient";
+import { disconnectAndRedirectToLogin } from "@/lib/auth/signOutClient";
 import type { MinerProfile } from "@/lib/types/miner";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 
@@ -92,6 +93,14 @@ export default function DashboardPage() {
   const [minerUser, setMinerUser] = useState<{ id: string; email?: string } | null>(null);
   const [minerProfile, setMinerProfile] = useState<MinerProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [disconnecting, setDisconnecting] = useState(false);
+
+  const animationFrameIdRef = useRef<number | null>(null);
+  const isMiningLiveRef = useRef(false);
+  const lastProcessedSecondRef = useRef<number>(-1);
+  const displayCoinRef = useRef<number>(0);
+  const displayUsdRef = useRef<number>(0);
+  const lastTextWriteRef = useRef<number>(0);
 
   // Authenticate miner node session
   useEffect(() => {
@@ -107,7 +116,7 @@ export default function DashboardPage() {
       const user = data.user;
       if (!user) {
         // Redirect to login if unauthenticated on dashboard
-        router.push("/login?redirect=/dashboard");
+        window.location.assign("/login?redirect=/dashboard");
         return;
       }
 
@@ -126,9 +135,17 @@ export default function DashboardPage() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
       if (event === "SIGNED_OUT" || !session) {
+        setDisconnecting(true);
+        setMiningButtonActive(false);
+        isMiningLiveRef.current = false;
+        if (animationFrameIdRef.current) {
+          cancelAnimationFrame(animationFrameIdRef.current);
+          animationFrameIdRef.current = null;
+        }
+        stopMining(false);
         setMinerUser(null);
         setMinerProfile(null);
-        router.push("/login");
+        window.location.assign("/auth/logout");
       } else if (session?.user) {
         setMinerUser({ id: session.user.id, email: session.user.email });
         if (session.user.email) setUserEmail(session.user.email);
@@ -140,22 +157,7 @@ export default function DashboardPage() {
     return () => {
       subscription.unsubscribe();
     };
-  }, [router, setUserEmail]);
-
-  const handleSignOut = async () => {
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-    } catch {}
-    router.push("/login");
-  };
-
-  const animationFrameIdRef = useRef<number | null>(null);
-  const isMiningLiveRef = useRef(false);
-  const lastProcessedSecondRef = useRef<number>(-1);
-  const displayCoinRef = useRef<number>(0);
-  const displayUsdRef = useRef<number>(0);
-  const lastTextWriteRef = useRef<number>(0);
+  }, [router, setUserEmail, stopMining]);
 
   // Active plan & coin
   const sessionLocked = miningButtonActive && !!currentSession;
@@ -400,6 +402,20 @@ export default function DashboardPage() {
     }
   }, [miningButtonActive, selectedCoin, activePlan.name, isFreeTrial, stopVolatilityImmediately, stopHashrateImmediately, resetMiningDisplay, stopMining, startMining]);
 
+  const handleSignOut = async () => {
+    if (disconnecting) return;
+    setDisconnecting(true);
+    setMiningButtonActive(false);
+    isMiningLiveRef.current = false;
+    if (animationFrameIdRef.current) {
+      cancelAnimationFrame(animationFrameIdRef.current);
+      animationFrameIdRef.current = null;
+    }
+    stopVolatilityImmediately();
+    stopHashrateImmediately();
+    await disconnectAndRedirectToLogin();
+  };
+
   const handleSaveEmail = (e: React.FormEvent) => {
     e.preventDefault();
     if (tempEmail.trim()) {
@@ -414,6 +430,40 @@ export default function DashboardPage() {
     }
     return COINS;
   }, [coinFilter, activePlan]);
+
+  if (disconnecting) {
+    return (
+      <div
+        className="fintech-dashboard-wrapper"
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "0.75rem",
+          textAlign: "center",
+        }}
+      >
+        <div
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: "50%",
+            border: "3px solid rgba(255, 174, 25, 0.22)",
+            borderTopColor: "#ffae19",
+            animation: "spin 0.8s linear infinite",
+          }}
+        />
+        <h2 style={{ fontFamily: "'Orbitron', sans-serif", fontSize: "1.1rem", color: "#f8fafc", margin: 0 }}>
+          Disconnecting Miner Node...
+        </h2>
+        <p style={{ color: "#94a3b8", fontSize: "0.95rem", margin: 0 }}>
+          Stopping active stream and redirecting cleanly to sign in.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="fintech-dashboard-wrapper">
@@ -464,6 +514,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={handleSignOut}
+                disabled={disconnecting}
                 className="fah-exit-btn"
                 style={{
                   background: "rgba(239, 68, 68, 0.12)",
@@ -473,7 +524,7 @@ export default function DashboardPage() {
                 }}
                 title="Disconnect & Sign out"
               >
-                <span>Sign Out</span>
+                <span>{disconnecting ? "Disconnecting..." : "Disconnect / Sign Out"}</span>
               </button>
             ) : (
               <Link

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { disconnectAndRedirectToLogin } from "@/lib/auth/signOutClient";
 import type { DepositRecord } from "@/lib/types/deposit";
 import type { ActivityEvent } from "@/lib/activity/activityStore";
 import type { AdminUserRecord } from "@/lib/admin/getAdminData";
@@ -149,9 +149,7 @@ export default function AdminClient({
   };
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    window.location.assign("/login");
+    await disconnectAndRedirectToLogin();
   };
 
   const pendingCount = useMemo(

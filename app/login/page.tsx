@@ -12,13 +12,16 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const redirectPath = searchParams.get("redirect") || "/dashboard";
   const urlError = searchParams.get("error");
+  const isDisconnected = searchParams.get("disconnected") === "1";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(urlError || "");
-  const [successMsg, setSuccessMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState(
+    isDisconnected ? "Disconnected cleanly from your miner node. Sign in anytime to continue." : ""
+  );
   const [resendingEmail, setResendingEmail] = useState(false);
   const [showResend, setShowResend] = useState(false);
 
