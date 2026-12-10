@@ -12,6 +12,8 @@ export interface AdminUserRecord {
   selected_plan_at: string | null;
   free_trial_started: boolean;
   free_trial_plan: string | null;
+  free_trial_started_at: string | null;
+  free_trial_ends_at: string | null;
   last_page: string | null;
   last_action: string | null;
   last_seen_at: string | null;
@@ -157,6 +159,15 @@ export async function loadAdminSnapshot(statusFilter?: string | null): Promise<{
           });
         }
 
+        const trialEvent = trail.find((evt) => evt.action === "trial_started");
+        const trialStartedAt: string | null =
+          u.user_metadata?.free_trial_started_at || trialEvent?.created_at || null;
+        const trialEndsAt: string | null =
+          u.user_metadata?.free_trial_ends_at ||
+          (trialStartedAt
+            ? new Date(new Date(trialStartedAt).getTime() + 2 * 24 * 60 * 60 * 1000).toISOString()
+            : null);
+
         return {
           id: u.id,
           email: u.email || "",
@@ -164,8 +175,12 @@ export async function loadAdminSnapshot(statusFilter?: string | null): Promise<{
           selected_plan: u.user_metadata?.selected_plan || null,
           selected_plan_price: u.user_metadata?.selected_plan_price || null,
           selected_plan_at: u.user_metadata?.selected_plan_at || null,
-          free_trial_started: Boolean(u.user_metadata?.free_trial_started),
-          free_trial_plan: u.user_metadata?.free_trial_plan || null,
+          free_trial_started: Boolean(u.user_metadata?.free_trial_started || trialEvent),
+          free_trial_plan:
+            u.user_metadata?.free_trial_plan ||
+            (typeof trialEvent?.details?.plan === "string" ? trialEvent.details.plan : null),
+          free_trial_started_at: trialStartedAt,
+          free_trial_ends_at: trialEndsAt,
           last_page: u.user_metadata?.last_page || null,
           last_action: u.user_metadata?.last_action || null,
           last_seen_at: u.user_metadata?.last_seen_at || null,

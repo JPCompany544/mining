@@ -561,7 +561,14 @@ export default function DashboardPage() {
               <span className="fab-badge trial">2-DAY FREE TRIAL</span>
               <span className="fab-text">
                 <strong>{activePlan.name}</strong> trial active{" "}
-                {trialEndsAt ? `· Ends ${new Date(trialEndsAt).toLocaleDateString()}` : "· 48h Access"}.
+                {trialEndsAt
+                  ? `· Ends ${new Date(trialEndsAt).toLocaleString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}`
+                  : "· 48h Access"}.
               </span>
             </div>
             <button className="fab-btn" onClick={() => setIsCheckoutOpen(true)}>

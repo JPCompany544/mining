@@ -347,12 +347,15 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
     if (isConfigured) {
       try {
         const supabase = createClient();
+        const nowIso = new Date().toISOString();
+        const endsIso = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
         supabase.auth
           .updateUser({
             data: {
               free_trial_started: true,
               free_trial_plan: plan.name,
-              free_trial_started_at: new Date().toISOString(),
+              free_trial_started_at: nowIso,
+              free_trial_ends_at: endsIso,
             },
           })
           .catch(() => {});

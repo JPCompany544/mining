@@ -45,6 +45,29 @@ function isRecentlyActive(dateStr?: string | null): boolean {
   return Date.now() - new Date(dateStr).getTime() < 3 * 60 * 1000;
 }
 
+function getTrialCountdown(endsAt?: string | null): { text: string; expired: boolean } {
+  if (!endsAt) return { text: "48h window", expired: false };
+  const diff = new Date(endsAt).getTime() - Date.now();
+  if (Number.isNaN(diff)) return { text: "48h window", expired: false };
+
+  if (diff <= 0) {
+    const agoMins = Math.max(1, Math.floor(Math.abs(diff) / 60000));
+    if (agoMins < 60) return { text: `Ended ${agoMins}m ago`, expired: true };
+    const agoHrs = Math.floor(agoMins / 60);
+    if (agoHrs < 24) return { text: `Ended ${agoHrs}h ago`, expired: true };
+    const agoDays = Math.floor(agoHrs / 24);
+    return { text: `Ended ${agoDays}d ago`, expired: true };
+  }
+
+  const totalMins = Math.floor(diff / 60000);
+  const days = Math.floor(totalMins / (60 * 24));
+  const hrs = Math.floor((totalMins % (60 * 24)) / 60);
+  const mins = totalMins % 60;
+  if (days > 0) return { text: `${days}d ${hrs}h left`, expired: false };
+  if (hrs > 0) return { text: `${hrs}h ${mins}m left`, expired: false };
+  return { text: `${Math.max(1, mins)}m left`, expired: false };
+}
+
 function actionTagColor(action: string): { bg: string; color: string; border: string } {
   if (action.includes("deposit") || action.includes("fee") || action.includes("trial")) {
     return { bg: "rgba(34, 197, 94, 0.14)", color: "#4ade80", border: "rgba(34, 197, 94, 0.35)" };
@@ -71,6 +94,7 @@ export default function AdminClient({
   const [adminEmail] = useState(initialAdminEmail);
   const [activeTab, setActiveTab] = useState<Tab>("deposits");
   const [depositFilter, setDepositFilter] = useState<DepositFilter>("all");
+  const [userFilter, setUserFilter] = useState<"all" | "trial">("all");
 
   const [users, setUsers] = useState<AdminUserRecord[]>(initialUsers);
   const [allDeposits, setAllDeposits] = useState<DepositRecord[]>(initialDeposits);
@@ -168,11 +192,20 @@ export default function AdminClient({
     () => users.filter((u) => isRecentlyActive(u.last_seen_at)).length,
     [users]
   );
+  const freeTrialCount = useMemo(
+    () => users.filter((u) => u.free_trial_started).length,
+    [users]
+  );
 
   const filteredDeposits = useMemo(() => {
     if (depositFilter === "all") return allDeposits;
     return allDeposits.filter((d) => d.status === depositFilter);
   }, [allDeposits, depositFilter]);
+
+  const filteredUsers = useMemo(() => {
+    if (userFilter === "trial") return users.filter((u) => u.free_trial_started);
+    return users;
+  }, [users, userFilter]);
 
   const filteredEvents = useMemo(() => {
     const q = activitySearch.trim().toLowerCase();
@@ -250,11 +283,27 @@ export default function AdminClient({
 
       {/* Stats Row — Populated immediately from SSR */}
       <div style={styles.statsRow}>
-        <div style={styles.statCard} onClick={() => setActiveTab("users")}>
+        <div
+          style={styles.statCard}
+          onClick={() => {
+            setActiveTab("users");
+            setUserFilter("all");
+          }}
+        >
           <span style={styles.statNum}>{users.length}</span>
           <span style={styles.statLabel} suppressHydrationWarning>
             Total Users {activeOnlineCount > 0 ? `(${activeOnlineCount} live)` : ""}
           </span>
+        </div>
+        <div
+          style={styles.statCard}
+          onClick={() => {
+            setActiveTab("users");
+            setUserFilter("trial");
+          }}
+        >
+          <span style={{ ...styles.statNum, color: "#38bdf8" }}>{freeTrialCount}</span>
+          <span style={styles.statLabel}>Free Trials</span>
         </div>
         <div
           style={{
@@ -492,23 +541,48 @@ export default function AdminClient({
         </div>
       )}
 
-      {/* ─── USERS TAB (WITH CURRENT PAGE, LAST CLICK & EXPANDABLE CLICK TIMELINE) ─── */}
+      {/* ─── USERS TAB (WITH CURRENT PAGE, LAST CLICK, TRIAL EXPIRY & CLICK TIMELINE) ─── */}
       {activeTab === "users" && (
         <div style={styles.section}>
           <div style={styles.filterRow}>
-            <span style={styles.sectionTitle}>Registered Users ({users.length})</span>
+            <span style={styles.sectionTitle}>
+              {userFilter === "trial"
+                ? `Free Trial Users (${filteredUsers.length})`
+                : `Registered Users (${users.length})`}
+            </span>
+            <div style={{ display: "flex", gap: 6, marginLeft: "auto", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                style={userFilter === "all" ? styles.filterActive : styles.filterBtn}
+                onClick={() => setUserFilter("all")}
+              >
+                All Users ({users.length})
+              </button>
+              <button
+                type="button"
+                style={userFilter === "trial" ? styles.filterActive : styles.filterBtn}
+                onClick={() => setUserFilter("trial")}
+              >
+                Free Trials ({freeTrialCount})
+              </button>
+            </div>
           </div>
 
-          {users.length === 0 ? (
+          {filteredUsers.length === 0 ? (
             <div style={styles.emptyState}>
               <span style={{ fontSize: "2rem" }}>👥</span>
-              <p>No users registered yet.</p>
+              <p>
+                {userFilter === "trial"
+                  ? "No users have started a 2-day free trial yet."
+                  : "No users registered yet."}
+              </p>
             </div>
           ) : (
             <div style={styles.userList}>
-              {users.map((u) => {
+              {filteredUsers.map((u) => {
                 const liveNow = isRecentlyActive(u.last_seen_at);
                 const isTimelineOpen = expandedUser === u.id;
+                const trialStatus = getTrialCountdown(u.free_trial_ends_at);
                 const userTrail =
                   u.activity_trail && u.activity_trail.length > 0
                     ? u.activity_trail
@@ -531,7 +605,12 @@ export default function AdminClient({
                             </span>
                           )}
                           {u.free_trial_started && (
-                            <span style={styles.trialBadge}>2-DAY TRIAL</span>
+                            <span
+                              style={trialStatus.expired ? styles.trialExpiredBadge : styles.trialBadge}
+                              suppressHydrationWarning
+                            >
+                              {trialStatus.expired ? "TRIAL ENDED" : "2-DAY TRIAL"}
+                            </span>
                           )}
                         </div>
                         <span style={styles.userEmail}>{u.email}</span>
@@ -582,6 +661,46 @@ export default function AdminClient({
                         </span>
                       )}
                     </div>
+
+                    {u.free_trial_started && (
+                      <div
+                        style={{
+                          ...styles.trialWindowRow,
+                          borderColor: trialStatus.expired
+                            ? "rgba(239, 68, 68, 0.3)"
+                            : "rgba(34, 197, 94, 0.28)",
+                          background: trialStatus.expired
+                            ? "rgba(239, 68, 68, 0.06)"
+                            : "rgba(34, 197, 94, 0.06)",
+                        }}
+                      >
+                        <div style={styles.presenceCell}>
+                          <span style={styles.presenceLabel}>Trial Plan &amp; Started:</span>
+                          <span style={styles.presenceVal} suppressHydrationWarning>
+                            <strong style={{ color: "#38bdf8" }}>
+                              {u.free_trial_plan || u.selected_plan || "Free Trial"}
+                            </strong>
+                            {u.free_trial_started_at
+                              ? ` · ${formatDate(u.free_trial_started_at)}`
+                              : ""}
+                          </span>
+                        </div>
+                        <div style={styles.presenceCell}>
+                          <span style={styles.presenceLabel}>Free Trial Ends:</span>
+                          <span style={styles.presenceVal} suppressHydrationWarning>
+                            {u.free_trial_ends_at ? formatDate(u.free_trial_ends_at) : "48h from start"}
+                            {" · "}
+                            <strong
+                              style={{
+                                color: trialStatus.expired ? "#f87171" : "#4ade80",
+                              }}
+                            >
+                              {trialStatus.text}
+                            </strong>
+                          </span>
+                        </div>
+                      </div>
+                    )}
 
                     <div style={styles.userBottom}>
                       <span style={styles.userStat} suppressHydrationWarning>
@@ -1225,6 +1344,24 @@ const styles: Record<string, React.CSSProperties> = {
     fontFamily: "'Orbitron', sans-serif",
     fontSize: "0.58rem",
     fontWeight: 800,
+  },
+  trialExpiredBadge: {
+    padding: "2px 7px",
+    borderRadius: 6,
+    background: "rgba(239, 68, 68, 0.14)",
+    border: "1px solid rgba(239, 68, 68, 0.35)",
+    color: "#f87171",
+    fontFamily: "'Orbitron', sans-serif",
+    fontSize: "0.58rem",
+    fontWeight: 800,
+  },
+  trialWindowRow: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+    gap: "0.5rem",
+    padding: "7px 10px",
+    border: "1px solid rgba(34, 197, 94, 0.28)",
+    borderRadius: 8,
   },
   userEmail: {
     fontSize: "0.82rem",
