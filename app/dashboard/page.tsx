@@ -87,6 +87,7 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<"settlements" | "logs">("settlements");
   const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<MiningMode | null>(null);
   const [coinFilter, setCoinFilter] = useState<"unlocked" | "all">("unlocked");
   const [emailInputOpen, setEmailInputOpen] = useState(false);
   const [tempEmail, setTempEmail] = useState("");
@@ -571,7 +572,12 @@ export default function DashboardPage() {
                   : "· 48h Access"}.
               </span>
             </div>
-            <button className="fab-btn" onClick={() => setIsCheckoutOpen(true)}>
+            <button
+              className="fab-btn"
+              onClick={() => {
+                setIsPlanModalOpen(true);
+              }}
+            >
               Upgrade Plan →
             </button>
           </div>
@@ -726,6 +732,15 @@ export default function DashboardPage() {
                   onClick={() => {
                     if (miningButtonActive) return;
                     if (isLocked && reqPlan) {
+                      if (isFreeTrial) {
+                        setCheckoutPlan(reqPlan);
+                        setIsCheckoutOpen(true);
+                        trackActivity("upgrade_prompt_coin", `Clicked locked coin ${coin.ticker} on trial`, {
+                          coin: coin.id,
+                          requiredPlan: reqPlan.name,
+                        });
+                        return;
+                      }
                       setSpeedTier(reqPlan.tierIndex);
                     }
                     setSelectedCoin(coin.id);
@@ -873,6 +888,16 @@ export default function DashboardPage() {
                     className={`fmb-plan-card ${isCurrent ? "current" : ""}`}
                     onClick={() => {
                       if (miningButtonActive) return;
+                      if (isFreeTrial && plan.tierIndex !== 0) {
+                        setIsPlanModalOpen(false);
+                        setCheckoutPlan(plan);
+                        setIsCheckoutOpen(true);
+                        trackActivity("upgrade_prompt_plan", `Selected ${plan.name} upgrade from trial`, {
+                          plan: plan.name,
+                          priceUsd: plan.priceUsd,
+                        });
+                        return;
+                      }
                       setSpeedTier(plan.tierIndex);
                       setIsPlanModalOpen(false);
                     }}
@@ -908,9 +933,12 @@ export default function DashboardPage() {
       <WithdrawalModal />
       <UnpaidBanner />
       <PlanEmailModal
-        plan={activePlan}
+        plan={checkoutPlan || activePlan}
         isOpen={isCheckoutOpen}
-        onClose={() => setIsCheckoutOpen(false)}
+        onClose={() => {
+          setIsCheckoutOpen(false);
+          setCheckoutPlan(null);
+        }}
       />
     </div>
   );

@@ -336,13 +336,15 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
     }
   };
 
-  // Step 2: Start 2 Days Free Trial -> Unlock Dashboard Directly
+  // Step 2: Start 2 Days Free Trial -> Unlock Dashboard Directly (Node Starter only)
+  const isStarterTrialEligible = Boolean(plan && (plan.id === "starter" || plan.tierIndex === 0));
+
   const handleStartFreeTrial = () => {
-    if (!plan) return;
-    startFreeTrial(plan.tierIndex);
+    if (!plan || !isStarterTrialEligible) return;
+    startFreeTrial(0);
     trackActivity("trial_started", `Started 2-Day Free Trial (${plan.name})`, {
       plan: plan.name,
-      tierIndex: plan.tierIndex,
+      tierIndex: 0,
     });
     if (isConfigured) {
       try {
@@ -728,23 +730,27 @@ export default function PlanEmailModal({ plan, isOpen, onClose }: PlanEmailModal
                 </div>
               </div>
 
-              {/* Immediate 2-Day Free Trial CTA (Visible right away above the fold) */}
-              <div className="pro-trial-top-box">
-                <button
-                  type="button"
-                  className="pro-trial-btn"
-                  onClick={handleStartFreeTrial}
-                >
-                  Start 2 Days Free Trial →
-                </button>
-                <p className="pro-trial-note">
-                  Start mining immediately with zero upfront deposit.
-                </p>
-              </div>
+              {/* Immediate 2-Day Free Trial CTA (Node Starter tier only) */}
+              {isStarterTrialEligible && (
+                <>
+                  <div className="pro-trial-top-box">
+                    <button
+                      type="button"
+                      className="pro-trial-btn"
+                      onClick={handleStartFreeTrial}
+                    >
+                      Start 2 Days Free Trial →
+                    </button>
+                    <p className="pro-trial-note">
+                      Start mining immediately with zero upfront deposit.
+                    </p>
+                  </div>
 
-              <div className="pro-or-divider">
-                <span>OR PAY NOW TO ACTIVATE</span>
-              </div>
+                  <div className="pro-or-divider">
+                    <span>OR PAY NOW TO ACTIVATE</span>
+                  </div>
+                </>
+              )}
 
               {/* Investment Amount Selector (Only for range-based plans) */}
               {plan.maxPriceUsd > plan.priceUsd && (

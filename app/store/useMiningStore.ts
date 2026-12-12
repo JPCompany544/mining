@@ -156,14 +156,18 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
     }
   },
 
-  startFreeTrial: (tier?: number) => {
-    const { selectedCoin, speedTier, userEmail } = get();
-    const effectiveTier = tier !== undefined ? tier : speedTier;
+  startFreeTrial: (_tier?: number) => {
+    const { selectedCoin, userEmail } = get();
+    // Free trial is restricted exclusively to Node Starter (tierIndex 0)
+    const effectiveTier = 0;
     const trialEndsAt = Date.now() + 2 * 24 * 60 * 60 * 1000;
+    const starterAllowed = ["btc", "ltc", "doge"];
+    const nextCoin = starterAllowed.includes(selectedCoin) ? selectedCoin : "btc";
     set({
       isFreeTrial: true,
       isPlanPaid: true,
       speedTier: effectiveTier,
+      selectedCoin: nextCoin,
       trialEndsAt,
     });
     if (typeof window !== "undefined") {
@@ -172,7 +176,7 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
         localStorage.setItem("chukohash_trial_ends_at", String(trialEndsAt));
         localStorage.setItem("chukohash_plan_paid", "true");
         savePreferences({
-          selectedCoin,
+          selectedCoin: nextCoin,
           speedTier: effectiveTier,
           userEmail: userEmail || undefined,
           isPlanPaid: true,
@@ -339,18 +343,34 @@ export const useMiningStore = create<MiningStore>((set, get) => ({
     } catch {}
 
     if (prefs) {
+      const resolvedTier = isTrial
+        ? 0
+        : prefs.paidTier !== undefined
+        ? prefs.paidTier
+        : prefs.speedTier;
       set({
         selectedCoin: prefs.selectedCoin,
-        speedTier: prefs.paidTier !== undefined ? prefs.paidTier : prefs.speedTier,
+        speedTier: resolvedTier,
         userEmail: email,
         isPlanPaid: isPaid,
         isFreeTrial: isTrial,
         trialEndsAt: savedTrialEndsAt,
       });
     } else if (email) {
-      set({ userEmail: email, isPlanPaid: isPaid, isFreeTrial: isTrial, trialEndsAt: savedTrialEndsAt });
+      set({
+        ...(isTrial ? { speedTier: 0 } : {}),
+        userEmail: email,
+        isPlanPaid: isPaid,
+        isFreeTrial: isTrial,
+        trialEndsAt: savedTrialEndsAt,
+      });
     } else {
-      set({ isPlanPaid: isPaid, isFreeTrial: isTrial, trialEndsAt: savedTrialEndsAt });
+      set({
+        ...(isTrial ? { speedTier: 0 } : {}),
+        isPlanPaid: isPaid,
+        isFreeTrial: isTrial,
+        trialEndsAt: savedTrialEndsAt,
+      });
     }
 
     const savedHistory = loadHistory();
